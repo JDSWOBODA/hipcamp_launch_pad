@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarCheck, Camera, Check, Clock, Gift, LockKeyhole, MapPin, ShieldCheck, Sparkles, Toilet, Trees } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Camera, Check, Clock, Gift, LockKeyhole, MapPin, ShieldCheck, Sparkles, Toilet, Trees, Truck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from './incentives';
 import { MatchPreview } from './MatchPreview';
@@ -13,19 +13,24 @@ const signals = {
   response: { icon: Clock, title: 'Host response time', detail: 'Computed from Hipcamp messaging timestamps. Measured response time: Not provided.' },
   cancellation: { icon: CalendarCheck, title: 'Flexible cancellation', detail: 'The concept offers a flexible cancellation option before check-in. Exact terms: Not provided.' },
   promise: { icon: ShieldCheck, title: 'First-stay promise', detail: 'If the site materially differs from its listing, campers can report it and ask for help. This is a concept, not a live guarantee.' },
-  privacy: { icon: Trees, title: 'Privacy and access', detail: 'The clearing is screened by trees, with a shared trail from the parking area.' },
+  privacy: { icon: Trees, title: 'Site privacy', detail: 'Trees screen the tent clearing. Other campers may use the shared trail.' },
+  vehicle: { icon: Truck, title: 'Vehicle size and parking', detail: 'A walking trail connects the parking area to the tent site. Maximum vehicle size and turnaround space: Not provided.' },
+  kids: { icon: Users, title: 'Camping with kids', detail: 'Families would need to bring drinking water and plan around no on-site toilet. Age-specific suitability: Not provided.' },
 } as const;
 
 const experienceLevels = {
-  'First-time camper': ['promise', 'photos', 'toilet', 'response', 'cancellation', 'privacy'],
-  'Occasional camper': ['photos', 'toilet', 'cancellation', 'privacy', 'response', 'promise'],
-  'Experienced camper': ['privacy', 'photos', 'response', 'toilet', 'cancellation', 'promise'],
+  'First-time camper': ['promise', 'photos', 'toilet', 'response', 'cancellation', 'privacy', 'vehicle', 'kids'],
+  'Occasional camper': ['photos', 'toilet', 'cancellation', 'privacy', 'vehicle', 'kids', 'response', 'promise'],
+  'Experienced camper': ['privacy', 'vehicle', 'photos', 'response', 'toilet', 'cancellation', 'kids', 'promise'],
 } as const;
 
 const tripPriorities = {
   'No priority': [],
-  'Bathrooms & flexible plans': ['toilet', 'cancellation'],
-  'Privacy & access': ['privacy', 'photos'],
+  Bathrooms: ['toilet'],
+  'Flexible Plans': ['cancellation'],
+  Privacy: ['privacy'],
+  'Vehicle Size': ['vehicle'],
+  'Kid-Friendly': ['kids'],
   'Booking reassurance': ['promise', 'response'],
 } as const;
 

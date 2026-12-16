@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { ChartNoAxesCombined, Filter, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ChartNoAxesCombined, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { incentiveOptions } from './incentives';
+import { MarketFunnel, marketScenarios } from './MarketFunnel';
 
 const brief = { first: 39, third: 54, sixth: 62, unbooked: 38 };
-const maxLift = 100 - brief.first;
 const incentiveTypes = ['None', ...incentiveOptions.map(({ name }) => name)] as const;
-const defaults = { cohort: '1000', incentive: 'None' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25' };
+const defaultAssumptions = { incentive: 'None' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25' };
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
@@ -34,16 +34,20 @@ function BriefChart() {
         <div className="chart-callout"><p className="eyebrow">FROM THE BRIEF</p><p className="callout-number">{brief.unbooked}%</p><p className="text-sm font-extrabold">No booking after six months</p><p className="muted mt-1 text-sm">This is the unbooked share at month six, not a point on the curve.</p></div>
       </div>
       <div className="derived-grid">{[
-        [`100% − ${brief.first}% = ${maxLift}%`, 'Still unbooked at 30 days'],
+        [`100% − ${brief.first}% = ${100 - brief.first}%`, 'Still unbooked at 30 days'],
         [`${brief.third}% − ${brief.first}% = ${brief.third - brief.first} points`, 'Gained in months 2–3'],
         [`${brief.sixth}% − ${brief.third}% = ${brief.sixth - brief.third} points`, 'Gained in months 4–6'],
       ].map(([formula, label]) => <div key={label}><code>{formula}</code><p>{label}</p></div>)}</div>
-      <dl className="evidence-strip"><div><dt>First-review baseline</dt><dd>Not provided</dd></div><div><dt>Review lag</dt><dd>Not provided</dd></div></dl>
+      <dl className="evidence-strip"><div><dt>Review milestone</dt><dd>One honest review after a completed stay</dd></div><div><dt>Review lag</dt><dd>Not provided</dd></div></dl>
     </section>
   );
 }
 
-function Calculator() {
+function Calculator({ scenario }: { scenario: typeof marketScenarios[number] }) {
+  const bookingBaseline = scenario.booked / scenario.eligible * 100;
+  const baselineLabel = number.format(bookingBaseline);
+  const maxLift = 100 - bookingBaseline;
+  const defaults = { ...defaultAssumptions, cohort: String(scenario.eligible) };
   const [inputs, setInputs] = useState(defaults);
   const noIncentive = inputs.incentive === 'None';
   const cohort = Number(inputs.cohort);
@@ -60,10 +64,10 @@ function Calculator() {
   const movedShareValid = inputs.movedShare !== '' && Number.isFinite(movedShare) && movedShare >= 0 && movedShare <= 100;
   const incremental = cohortValid && liftValid ? cohort * lift / 100 : null;
   const netNights = incremental !== null && nightsValid && movedShareValid ? incremental * (1 - movedShare / 100) * nights : null;
-  const projectedRate = (brief.first + lift) / 100;
+  const projectedRate = (bookingBaseline + lift) / 100;
   const totalCost = noIncentive ? 0 : cohortValid && costValid && liftValid ? (cohort * projectedRate) * cost : null;
   const perIncremental = incremental !== null && incremental > 0 && totalCost !== null ? totalCost / incremental : null;
-  const breakEven = cost === 0 ? 0 : value > cost ? brief.first * cost / (value - cost) : Infinity;
+  const breakEven = cost === 0 ? 0 : value > cost ? bookingBaseline * cost / (value - cost) : Infinity;
   const breakEvenLabel = !costValid || !valueValid ? 'Not provided' : breakEven > maxLift ? 'Not reachable' : `${number.format(breakEven)} pp`;
   const fieldErrors = {
     cohort: inputs.cohort !== '' && !cohortValid, cost: !noIncentive && inputs.cost !== '' && !costValid,
@@ -72,14 +76,14 @@ function Calculator() {
   };
   return (
     <section className="surface cohort-card" aria-labelledby="calc-title">
-      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS & NIGHTS OUTSIDE</p><h2 id="calc-title">What you’d need to believe</h2><p className="muted mt-1 text-sm">My understanding is that the company goal is to double nights outside. All editable inputs are fictional. The fixed 39% reference rate is from the brief, not a measured rate for gate-passing listings. This calculator is independent of the listing’s offer selection.</p></div></div><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div>
-      <div className="gate-note"><div><p className="font-extrabold">Each 1 point of 30-day lift = 10 more first bookings per 1,000 listings.</p><p className="muted mt-0.5 text-xs">Sizing arithmetic: 1 percentage point × 1,000 = 10. The reference cohort size is the editable assumption below.</p></div></div>
+      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS & NIGHTS OUTSIDE</p><h2 id="calc-title">What you’d need to believe</h2><p className="muted mt-1 text-sm">My understanding is that the company goal is to double nights outside. The calculator models the selected scenario, not measured Hipcamp results, and is independent of the listing’s offer selection.</p></div></div><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div>
+      <div className="gate-note"><div><p className="font-extrabold">{scenario.name} · {baselineLabel}% illustrative 30-day booking baseline</p><p className="muted mt-0.5 text-xs">{cohortValid ? `A 1-point lift projects ${number.format(cohort / 100)} additional first bookings at this cohort size.` : 'Enter a cohort size to estimate bookings per point of lift.'} Editing cohort size here does not change the funnel above.</p></div></div>
       <div className="calc-layout">
         <div className="calc-fields">
           <label className="type-field">Incentive type<span className="assumption">Fictional (edit me)</span><select className="lp-input" value={inputs.incentive} onChange={(e) => setInputs({ ...inputs, incentive: e.target.value as typeof defaults.incentive })}>{incentiveTypes.map((name) => <option key={name} value={name}>{name === 'None' ? 'No incentive' : name}</option>)}</select></label>
           {([
             { key: 'cohort', label: 'Gate-passing listings', min: 1, step: 1, error: 'Enter a positive whole number.' },
-            { key: 'lift', label: 'Assumed 30-day lift (pp)', min: 0, step: 'any', error: `Enter a lift from 0 to ${maxLift} points (100% − 39%).` },
+            { key: 'lift', label: 'Assumed 30-day lift (pp)', min: 0, step: 'any', error: `Enter a lift from 0 to ${number.format(maxLift)} points (100% − ${baselineLabel}%).` },
             { key: 'cost', label: 'Incentive cost per first booking ($)', min: 0, step: 'any', error: 'Enter a nonnegative cost.' },
             { key: 'value', label: 'Value per first booking ($)', min: 0, step: 'any', error: 'Enter a nonnegative value.' },
             { key: 'nights', label: 'Average nights per stay', min: 1, step: 'any', error: 'Enter at least one night.' },
@@ -94,23 +98,12 @@ function Calculator() {
           <div><dt>Break-even lift</dt><dd>{breakEvenLabel}</dd></div>
         </dl><p className="muted mt-2 text-xs">Net nights = incremental bookings × (1 − share moved) × average nights per stay. Assumes the net added bookings become stays.</p></div>
       </div>
-      <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking in the treatment cohort, including bookings that would have happened anyway. This is a conservative cost model, not a change to the completed-stay and honest-review rule for the Founding guest credit. Completion and review conversion: Not provided.</p><ul><li>Additional bookings = gated listings × lift as a rate.</li><li>Total cost = gated listings × (39% + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = 39 × cost ÷ (value − cost), comparing total incentive cost to the value of incremental bookings. With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {maxLift} points (100% − 39%).</li></ul></details>
-    </section>
-  );
-}
-
-const stages = ['Eligible impressions', 'Listing views', 'Bookings', 'Completed stays', 'Reviews'];
-
-function FunnelSignals() {
-  return (
-    <section className="surface cohort-card" aria-labelledby="funnel-title">
-      <div className="flex gap-3"><span className="section-icon"><Filter size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">DIAGNOSE BEFORE SUBSIDIZING</p><h2 id="funnel-title">The eligible listing funnel</h2><p className="muted mt-1 text-sm">Measure where campers drop off before choosing a lever. Listing views are campers viewing the listing page online.</p></div></div>
-      <ol className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">{stages.map(stage => <li key={stage} className="rounded-xl border border-[var(--line)] p-3 text-sm"><p className="font-extrabold">{stage}</p><p className="muted">Baseline: not provided</p></li>)}</ol>
-      <aside className="credit-banner"><div><h3>Order of bets</h3><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm"><li>Gate and coaching: help listings pass the readiness checks.</li><li>Match: add fitting ready listings to existing emails and saved-search alerts.</li><li><strong>Incentive — first to cut:</strong> Consider it only if listing views are healthy but bookings are weak. Compare all-in totals and check availability, amenity fit, and trust; test one offer only if price appears to be the barrier.</li></ol></div></aside>
+      <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking, including bookings that would have happened anyway. This is not a change to the completed-stay and honest-review rule for the founding-guest credit.</p><ul><li>Additional bookings = gate-passing listings × lift as a rate.</li><li>Total cost = gate-passing listings × (scenario booking baseline + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = baseline in percentage points × cost ÷ (value − cost). With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {number.format(maxLift)} points (100% − {baselineLabel}%).</li></ul></details>
     </section>
   );
 }
 
 export function Cohort() {
-  return <div className="space-y-5"><BriefChart /><FunnelSignals /><Calculator /></div>;
+  const [scenario, setScenario] = useState<typeof marketScenarios[number]>(marketScenarios[0]);
+  return <div className="space-y-5"><BriefChart /><MarketFunnel scenario={scenario} select={setScenario} /><Calculator key={scenario.id} scenario={scenario} /></div>;
 }

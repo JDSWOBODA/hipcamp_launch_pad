@@ -5,18 +5,18 @@ import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from './incentives';
 
 const listingOptions = [
-  { name: 'None', description: 'Use new-listing exposure without an incentive.' },
+  { name: 'None', description: 'Start with a match alert, without a ranking change or subsidy.' },
   ...incentiveOptions,
 ] as const;
 
 export const gateChecks = [
-  { id: 'photos', icon: Camera, title: 'Minimum photo count', detail: 'Show the site, access route, and shared facilities.', fix: 'Add enough verified photos to meet the minimum.' },
-  { id: 'description', icon: FileText, title: 'Complete description', detail: 'Explain what’s included, how to arrive, and what to bring.', fix: 'Finish the description and add arrival instructions.' },
-  { id: 'toilet', icon: ClipboardCheck, title: 'Toilet type disclosed', detail: 'State the type of toilet and how to reach it.', fix: 'List the toilet type and where campers can find it.' },
-  { id: 'privacy', icon: Trees, title: 'Privacy & distance listed', detail: 'Set expectations about neighbors and shared spaces.', fix: 'Describe the privacy and distance from neighboring sites.' },
-  { id: 'response', icon: Clock, title: 'Response-time setting', detail: 'Set an expectation the host can reliably meet.', fix: 'Set a realistic response-time expectation.' },
-  { id: 'calendar', icon: CalendarDays, title: 'Open calendar', detail: 'Make upcoming nights available to book.', fix: 'Open upcoming nights on the calendar.' },
-  { id: 'pricing', icon: Tag, title: 'Price within nearby comparables', detail: 'Keep the nightly rate within the band for similar nearby stays.', fix: 'Adjust the nightly rate into the nearby comparable band.' },
+  { id: 'photos', icon: Camera, title: 'Listing photos meet the minimum count', detail: 'Count the photos uploaded to the listing. Count alone doesn’t verify their accuracy.', fix: 'Add enough listing photos to meet the minimum.' },
+  { id: 'description', icon: FileText, title: 'Listing description and arrival fields are filled', detail: 'Check that the listing says what’s included, how to arrive, and what to bring.', fix: 'Complete the description and arrival fields.' },
+  { id: 'toilet', icon: ClipboardCheck, title: 'Structured toilet details are complete', detail: 'Check that toilet type, privacy, and distance from the site are recorded in their own fields.', fix: 'Fill in the toilet type, privacy, and distance fields.' },
+  { id: 'privacy', icon: Trees, title: 'Site privacy and shared access are disclosed', detail: 'Check that the listing describes screening, neighbors, and shared spaces.', fix: 'Record the site’s privacy and shared access.' },
+  { id: 'response', icon: Clock, title: 'Response time computed from messages', detail: 'Use Hipcamp messaging timestamps, not a host promise. Measured response time: Not provided.', fix: 'Review messaging history; keep this check open until response time can be computed.' },
+  { id: 'calendar', icon: CalendarDays, title: 'Calendar has bookable dates', detail: 'Check availability against the booking calendar.', fix: 'Open upcoming nights on the calendar.' },
+  { id: 'pricing', icon: Tag, title: 'Price is within a band of nearby comparables', detail: 'Compare the nightly price with similar nearby stays. Comparable band: Not provided.', fix: 'Adjust the nightly rate into the nearby comparable band.' },
 ] as const;
 
 type Photos = { actual: string; minimum: string };
@@ -35,10 +35,11 @@ type GateProps = {
 export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, selectIncentive, preview }: GateProps) {
   const remaining = gateChecks.filter(({ id }) => !readiness[id]);
   return (
+    <>
     <div className="gate-grid">
       <section className="surface checklist" aria-labelledby="checklist-title">
         <div className="checklist-head">
-          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Every check must pass before the listing gets a boost.</p></div></div>
+          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Every check must pass before the listing qualifies for a match alert.</p></div></div>
           <span className={`status ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}{ready ? 'Pass · Ready to launch' : 'Fail · Needs coaching'}</span>
         </div>
         <div className="progress-track" aria-hidden="true"><div style={{ width: `${(gateChecks.length - remaining.length) / gateChecks.length * 100}%` }} /></div>
@@ -53,17 +54,18 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
                   {id !== 'photos' && <Switch id={`check-${id}`} checked={readiness[id]} onCheckedChange={() => toggle(id)} className="lp-switch" />}
                 </div>
               </div>
-              {id === 'photos' && <details className="photo-controls"><summary>Edit photo counts <ChevronDown size={14} aria-hidden="true" /></summary><div className="photo-fields">{([['actual', 'Verified photos'], ['minimum', 'Minimum required']] as const).map(([field, label]) => <label key={field}>{label}<span className="assumption">Assumption (edit me)</span><Input id={`photo-${field}`} className="lp-input" type="number" min={field === 'minimum' ? 1 : 0} step={1} value={photos[field]} onChange={(e) => setPhotos({ ...photos, [field]: e.target.value })} /></label>)}</div></details>}
+              {id === 'photos' && <details className="photo-controls"><summary>Edit photo counts <ChevronDown size={14} aria-hidden="true" /></summary><div className="photo-fields">{([['actual', 'Uploaded photos'], ['minimum', 'Minimum required']] as const).map(([field, label]) => <label key={field}>{label}<span className="assumption">Assumption (edit me)</span><Input id={`photo-${field}`} className="lp-input" type="number" min={field === 'minimum' ? 1 : 0} step={1} value={photos[field]} onChange={(e) => setPhotos({ ...photos, [field]: e.target.value })} /></label>)}</div></details>}
             </li>
           ))}
         </ul>
         <div className="gate-note"><CircleHelp size={17} aria-hidden="true"/><p><span className="eyebrow block mb-1">GATE ASSUMPTION</span>Gated listings are assumed to perform at least as well as the 2025 cohort.</p></div>
+        <aside className="mt-3 rounded-xl border border-[var(--line)] px-3 py-2.5 text-sm"><h3 className="font-extrabold">Why readiness comes first</h3><p className="muted mt-1">From my own experience: I camped about 20 nights and started to host, and toilet setup stalled me. One person’s view, not evidence.</p></aside>
       </section>
       <div className="gate-side">
         <section className="surface overflow-hidden" aria-labelledby="listing-title">
           <div className="photo woodland gate-photo" aria-hidden="true"><span className="photo-tag">FICTIONAL LISTING</span><Mountain className="photo-mark" size={33} strokeWidth={1.35} /></div>
           <div className="listing-body"><p className="eyebrow listing-kicker">NEW HOST SPOTLIGHT</p><h2 id="listing-title">Fern Hollow Camp</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> Pinewater Valley · Hosted by Rowan</p>
-            <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">{ready ? 'Exposure & incentives unlocked' : 'Exposure & incentives locked'}</p><p className="muted mt-0.5 text-xs">{ready ? 'This listing can receive new-listing exposure and incentives.' : 'Pass every check to qualify for a new-listing boost.'}</p></div></div>
+            <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">{ready ? 'Exposure & incentives unlocked' : 'Exposure & incentives locked'}</p><p className="muted mt-0.5 text-xs">{ready ? 'Start with alerts to interested campers, without changing search ranking or offering a subsidy.' : 'Pass every check to qualify for match alerts and unlock offer previews.'}</p></div></div>
             {ready && <fieldset className="mt-4 min-w-0" aria-describedby="incentive-options-help">
               <legend className="eyebrow listing-kicker"><span className="flex items-center gap-2"><Gift size={15} aria-hidden="true" /> CHOOSE A LISTING INCENTIVE</span></legend>
               <div className="mt-2 space-y-2">
@@ -72,7 +74,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
                   <span><span className="block text-sm font-extrabold">{name === 'None' ? 'No incentive' : name}</span><span className="muted mt-0.5 block text-[13px] leading-snug">{description}</span></span>
                 </label>)}
               </div>
-              <p id="incentive-options-help" className="muted mt-2 text-xs">This choice updates the camper preview only. No real offer is applied.</p>
+              <p id="incentive-options-help" className="muted mt-2 text-xs">Start with no incentive. Test an offer only if the funnel points to price. This choice updates the camper preview, not the calculator.</p>
             </fieldset>}
           </div>
         </section>
@@ -83,5 +85,12 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
         </section>
       </div>
     </div>
+    <section className="surface mt-5 px-4 py-3 sm:px-5" aria-labelledby="host-path-title">
+      <h3 id="host-path-title" className="eyebrow listing-kicker">ILLUSTRATIVE FOUR-WEEK HOST PATH</h3>
+      <ol className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm font-bold sm:grid-cols-4">
+        <li>Publish after passing</li><li>Consider an intro rate only if price is the barrier</li><li>Respond to campers</li><li>Review the first stay and ask for honest feedback</li>
+      </ol>
+    </section>
+    </>
   );
 }

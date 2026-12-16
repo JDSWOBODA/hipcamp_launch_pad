@@ -5,12 +5,12 @@
 .lp-wrap { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8 xl:px-10; }
 .site-top { @apply sticky top-0 z-20; }
 .site-header { background:var(--forest); color:var(--white); }
-.header-inner { @apply flex flex-col gap-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-[17px]; }
+.header-inner { @apply flex flex-col gap-4 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-[17px]; }
 .brand-mark { @apply grid size-10 shrink-0 place-items-center rounded-[13px] sm:size-11; color:var(--forest); background:var(--sand); }
 .brand-caption { @apply mt-1 block text-[9px] font-extrabold tracking-[0.17em]; color:#d5dfd0; }
-.lp-tabs { @apply grid h-auto w-full grid-cols-3 gap-0.5 rounded-full border p-1 sm:inline-flex sm:w-auto sm:gap-1; border-color:#4c5b4f; background:#293a30; }
-.lp-tabs button { @apply min-w-0 gap-1.5 whitespace-nowrap rounded-full px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3.5 sm:text-sm; color:#e5ebe1; }
-.lp-tabs button svg { @apply shrink-0 max-sm:hidden; }
+.lp-tabs { @apply grid h-auto w-full grid-cols-4 gap-0.5 rounded-full border p-1 sm:gap-1 lg:inline-flex lg:w-auto; border-color:#4c5b4f; background:#293a30; }
+.lp-tabs button { @apply min-w-0 gap-1.5 whitespace-normal rounded-full px-1 py-2 text-center text-[11px] font-bold leading-tight sm:gap-2 sm:px-3.5 sm:text-sm lg:whitespace-nowrap; color:#e5ebe1; }
+.lp-tabs button svg { @apply hidden shrink-0 lg:block; }
 .lp-tabs button:hover { background:#3b4c40; }
 .lp-tabs button[data-state=active] { background:var(--white); color:var(--forest); box-shadow:none; }
 .lp-tabs button:focus-visible { outline-color:var(--sand); }

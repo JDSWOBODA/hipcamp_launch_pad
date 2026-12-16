@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChartNoAxesCombined, ClipboardCheck, RotateCcw, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { ChartNoAxesCombined, Filter, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { incentiveOptions } from './incentives';
@@ -7,7 +7,7 @@ import { incentiveOptions } from './incentives';
 const brief = { first: 39, third: 54, sixth: 62, unbooked: 38 };
 const maxLift = 100 - brief.first;
 const incentiveTypes = ['None', ...incentiveOptions.map(({ name }) => name)] as const;
-const defaults = { cohort: '1000', incentive: 'Local founding-guest credit' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10' };
+const defaults = { cohort: '1000', incentive: 'None' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10' };
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
@@ -63,10 +63,11 @@ function Calculator() {
   const fieldErrors = { cohort: inputs.cohort !== '' && !cohortValid, cost: !noIncentive && inputs.cost !== '' && !costValid, value: inputs.value !== '' && !valueValid, lift: inputs.lift !== '' && !liftValid };
   return (
     <section className="surface cohort-card" aria-labelledby="calc-title">
-      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS</p><h2 id="calc-title">What you’d need to believe</h2><p className="muted mt-1 text-sm">Model a scenario per 1,000 gated listings (editable below). The 30-day reference rate is 39% from the brief, not a measured rate for gated listings.</p></div></div><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div>
+      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS</p><h2 id="calc-title">What you’d need to believe</h2><p className="muted mt-1 text-sm">Start without a subsidy. The 30-day reference rate is 39% from the brief, not a measured rate for gated listings. This calculator is independent of the listing’s offer selection.</p></div></div><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div>
+      <div className="gate-note"><div><p className="font-extrabold">Each 1 point of 30-day lift = 10 more first bookings per 1,000 listings.</p><p className="muted mt-0.5 text-xs">Sizing arithmetic: 1 percentage point × 1,000 = 10. The reference cohort size is the editable assumption below.</p></div></div>
       <div className="calc-layout">
         <div className="calc-fields">
-          <label className="type-field">Incentive type<span className="assumption">Assumption (edit me)</span><select className="lp-input" value={inputs.incentive} onChange={(e) => setInputs({ ...inputs, incentive: e.target.value as typeof defaults.incentive })}>{incentiveTypes.map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label className="type-field">Incentive type<span className="assumption">Assumption (edit me)</span><select className="lp-input" value={inputs.incentive} onChange={(e) => setInputs({ ...inputs, incentive: e.target.value as typeof defaults.incentive })}>{incentiveTypes.map((name) => <option key={name} value={name}>{name === 'None' ? 'No incentive' : name}</option>)}</select></label>
           {([
             { key: 'cohort', label: 'Gated listings', min: 1, step: 1, error: 'Enter a positive whole number.' },
             { key: 'lift', label: 'Assumed 30-day lift (pp)', min: 0, step: 'any', error: `Enter a lift from 0 to ${maxLift} points (100% − 39%).` },
@@ -86,10 +87,18 @@ function Calculator() {
   );
 }
 
-function Guardrails() {
-  return <section className="surface cohort-card" aria-labelledby="guardrail-title"><div className="flex gap-3"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">CAMPER PROTECTION</p><h2 id="guardrail-title">Camper guardrails</h2><p className="muted mt-1 text-sm">Agree on stop criteria with Hipcamp before testing any boost.</p></div></div><ul className="guardrails">{['First-stay rating', 'Cancellation rate', 'Refund rate', 'Support contact rate'].map(name => <li key={name}><ClipboardCheck size={18} aria-hidden="true" /><div><p className="font-extrabold">{name}</p><p className="muted text-sm">Baseline: not provided</p></div><label><span className="sr-only">Hipcamp stop criterion for {name}</span><span className="assumption">Assumption (edit me)</span><Input className="lp-input" placeholder="Hipcamp to fill" /></label></li>)}</ul></section>;
+const stages = ['Eligible impressions', 'Listing visits', 'Bookings', 'Completed stays', 'Reviews'];
+
+function FunnelSignals() {
+  return (
+    <section className="surface cohort-card" aria-labelledby="funnel-title">
+      <div className="flex gap-3"><span className="section-icon"><Filter size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">DIAGNOSE BEFORE SUBSIDIZING</p><h2 id="funnel-title">The eligible listing funnel</h2><p className="muted mt-1 text-sm">Measure where campers drop off before choosing a lever.</p></div></div>
+      <ol className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">{stages.map(stage => <li key={stage} className="rounded-xl border border-[var(--line)] p-3 text-sm"><p className="font-extrabold">{stage}</p><p className="muted">Baseline: not provided</p></li>)}</ol>
+      <aside className="credit-banner"><div><h3>When to test an incentive</h3><p className="mt-1 text-sm">Investigate price only if visits are healthy but bookings lag. Check comparable prices and rule out availability and trust barriers before testing one offer against the same experience without it. Low visits call for better matching or clearer listing information, not a subsidy.</p></div></aside>
+    </section>
+  );
 }
 
 export function Cohort() {
-  return <div className="space-y-5"><BriefChart /><Calculator /><Guardrails /></div>;
+  return <div className="space-y-5"><BriefChart /><FunnelSignals /><Calculator /></div>;
 }

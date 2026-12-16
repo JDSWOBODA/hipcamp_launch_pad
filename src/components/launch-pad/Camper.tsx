@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, Camera, Check, Clock, Gift, LockKeyhole, Map
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from './incentives';
 import { MatchPreview } from './MatchPreview';
+import { reviewChoices } from './reviewChoices';
 import { campPhotos } from './campPhotos';
 
 const signals = {
@@ -47,7 +48,7 @@ export function Camper({ ready, incentive, matchEnabled, setMatchEnabled, goToGa
           <div className={`photo ${listing.photo} detail-photo`}><img {...campPhotos[listing.photo]} loading="lazy" decoding="async" /><span className="photo-tag">FICTIONAL LISTING</span></div>
           <div className="detail-body" aria-live="polite"><p className="eyebrow listing-kicker">LISTING DETAIL</p><h2 id="camper-listing-title" className="detail-title">{listing.title}</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> {listing.location} · Hosted by {listing.host}</p><p className="mt-3 text-sm leading-relaxed">{listing.description}</p>
           {selected === 'new' ? <><section className="trust-panel" aria-labelledby="trust-title"><div className="flex items-center gap-2"><ShieldCheck size={19} aria-hidden="true"/><h3 id="trust-title">{ready ? 'New and verified' : 'Trust panel preview'}</h3></div><p className="muted mb-2 mt-1 text-sm">{ready ? 'No reviews yet. “New and verified” describes checks Hipcamp can substantiate. It doesn’t guarantee the stay.' : 'Proposed signals, not a live verification badge.'}</p><ol>{activePersona.order.map((key) => { const { icon: Icon, title, detail } = signals[key]; return <li key={key}><Icon size={17} aria-hidden="true"/><div><p className="font-bold">{title}</p><p className="muted text-sm">{detail}</p></div></li>; })}</ol></section>
-          {ready && offer && <div className="credit-banner"><span className="coach-icon"><Gift size={19} aria-hidden="true" /></span><div><h3>{offer.camperTitle}</h3><p className="text-sm">{offer.camperDescription}</p></div></div>}</> : <div className="trust-panel"><div className="flex items-center gap-2"><Check size={18} aria-hidden="true"/><h3>Established listing</h3></div><p className="muted mt-2 text-sm">An established listing can build confidence through past guest reviews. Review score and count: Not provided. This listing isn’t part of the new-listing incentive.</p></div>}
+          {ready && offer && <div className="credit-banner"><span className="coach-icon"><Gift size={19} aria-hidden="true" /></span><div><h3>{offer.camperTitle}</h3><p className="text-sm">{offer.camperDescription}</p></div></div>}</> : <div className="trust-panel"><div className="flex items-center gap-2"><Check size={18} aria-hidden="true"/><h3>Established listing</h3></div><p className="muted mt-2 text-sm">An established listing can build confidence through past guest reviews. Campers can respond with {reviewChoices.map(({ label }) => label).join(', ')}. Response breakdown: Not provided. This listing isn’t part of the new-listing incentive.</p></div>}
           </div>
         </article>
       </div>

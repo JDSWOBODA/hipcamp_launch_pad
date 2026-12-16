@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { reviewChoices } from './reviewChoices';
 
 const metrics = [
-  { id: 'rating', title: 'First-stay rating', detail: 'Average among reviewed first stays. Compare review participation alongside ratings.', numerator: 'Reviewed first stays', denominator: 'Completed first stays', threshold: '0.2' },
+  { id: 'reviews', title: 'First-stay recommendations', detail: 'Compare the share of reviewed first stays marked Recommend. Check the full response mix and review participation before interpreting a change.', denominator: 'Completed first stays', threshold: '' },
   { id: 'cancellations', title: 'Host-initiated cancellations', detail: 'Count host-canceled first bookings. Track camper cancellations separately.', numerator: 'Host-canceled first bookings', denominator: 'Confirmed first bookings', threshold: '1' },
   { id: 'refunds', title: 'Refunds', detail: 'Count first bookings with a refund tied to a host or listing issue.', numerator: 'First bookings with a qualifying refund', denominator: 'Confirmed first bookings', threshold: '0.5' },
   { id: 'contacts', title: 'Support contacts', detail: 'Count first bookings with a stay-related contact. Count each booking once.', numerator: 'First bookings with a support contact', denominator: 'Confirmed first bookings', threshold: '2' },
 ] as const;
 
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
-const blankArm = { total: '', events: '', rating: '' };
+const blankArm = { total: '', events: '', recommend: '', mixed: '', notRecommended: '' };
 type Arm = typeof blankArm;
 
 function readNumber(raw: string, min: number, max: number, whole = false) {
@@ -19,12 +20,18 @@ function readNumber(raw: string, min: number, max: number, whole = false) {
   return Number.isFinite(value) && value >= min && value <= max && (!whole || Number.isSafeInteger(value)) ? value : null;
 }
 
-function summarize(arm: Arm, isRating: boolean) {
+function summarize(arm: Arm, isReview: boolean) {
   const total = readNumber(arm.total, 1, Number.MAX_SAFE_INTEGER, true);
-  const events = readNumber(arm.events, 0, total ?? Number.MAX_SAFE_INTEGER, true);
-  const participation = events !== null && total !== null ? (events / total) * 100 : null;
-  if (!isRating) return { measure: participation, participation: null };
-  return { measure: events !== null && events > 0 && total !== null ? readNumber(arm.rating, 1, 5) : null, participation };
+  if (!isReview) {
+    const events = readNumber(arm.events, 0, total ?? Number.MAX_SAFE_INTEGER, true);
+    return { measure: events !== null && total !== null ? events / total * 100 : null, participation: null, mix: null, exceedsTotal: false };
+  }
+  const counts = reviewChoices.map(({ id }) => readNumber(arm[id], 0, Number.MAX_SAFE_INTEGER, true));
+  const sum = counts.reduce<number>((value, count) => value + (count ?? 0), 0);
+  const exceedsTotal = total !== null && sum > total;
+  const reviewed = total !== null && !exceedsTotal && counts.every(count => count !== null) ? sum : null;
+  const mix = reviewed !== null && reviewed > 0 ? counts.map(count => (count ?? 0) / reviewed * 100) : null;
+  return { measure: mix?.[0] ?? null, participation: reviewed !== null && total !== null ? reviewed / total * 100 : null, mix, exceedsTotal };
 }
 
 function ScenarioInput({ label, value, update, min = 0, max, whole = false }: { label: string; value: string; update: (value: string) => void; min?: number; max?: number; whole?: boolean }) {
@@ -36,17 +43,17 @@ function Guardrail({ metric, evidenceReviewed }: { metric: typeof metrics[number
   const [control, setControl] = useState(blankArm);
   const [test, setTest] = useState(blankArm);
   const [threshold, setThreshold] = useState<string>(metric.threshold);
-  const isRating = metric.id === 'rating';
-  const controlResult = summarize(control, isRating);
-  const testResult = summarize(test, isRating);
+  const isReview = metric.id === 'reviews';
+  const controlResult = summarize(control, isReview);
+  const testResult = summarize(test, isReview);
   const controlValue = controlResult.measure;
   const testValue = testResult.measure;
   const difference = controlValue === null || testValue === null ? null : Number((testValue - controlValue).toFixed(10));
-  const tolerance = readNumber(threshold, 0, isRating ? 4 : 100);
-  const harm = difference === null ? null : isRating ? -difference : difference;
+  const tolerance = readNumber(threshold, 0, 100);
+  const harm = difference === null ? null : isReview ? -difference : difference;
   const breach = harm !== null && tolerance !== null && harm > 0 && harm >= tolerance;
   const insufficient = difference === null || tolerance === null || !evidenceReviewed;
-  const units = isRating ? 'stars' : 'percentage points';
+  const units = 'percentage points';
   const status = insufficient ? 'Not enough evidence' : breach ? 'Stop and investigate' : 'Within tolerance';
 
   return (
@@ -59,18 +66,20 @@ function Guardrail({ metric, evidenceReviewed }: { metric: typeof metrics[number
             <legend className="px-1 text-sm font-extrabold">{title}</legend>
             <div className="grid gap-2 lg:grid-cols-2">
               <ScenarioInput label={metric.denominator} min={1} whole value={arm.total} update={total => setArm(current => ({ ...current, total }))} />
-              <ScenarioInput label={metric.numerator} whole max={readNumber(arm.total, 1, Number.MAX_SAFE_INTEGER, true) ?? undefined} value={arm.events} update={events => setArm(current => ({ ...current, events }))} />
-              {isRating && <ScenarioInput label="Average star rating" min={1} max={5} value={arm.rating} update={rating => setArm(current => ({ ...current, rating }))} />}
+              {metric.id === 'reviews' ? reviewChoices.map(({ id, label }) => <ScenarioInput key={id} label={label} whole value={arm[id]} update={value => setArm(current => ({ ...current, [id]: value }))} />) : <ScenarioInput label={metric.numerator} whole max={readNumber(arm.total, 1, Number.MAX_SAFE_INTEGER, true) ?? undefined} value={arm.events} update={events => setArm(current => ({ ...current, events }))} />}
             </div>
-            <p className="mt-2 text-sm font-bold">{result.measure === null ? 'Not provided' : `${format.format(result.measure)}${isRating ? ' stars' : '%'}`}</p>
-            {isRating && <p className="muted text-xs">Review participation: {result.participation === null ? 'Not provided' : `${format.format(result.participation)}%`}</p>}
+            {isReview ? <div className="mt-2 text-sm">
+              {result.exceedsTotal && <p className="field-error" role="status">Review responses cannot exceed completed first stays.</p>}
+              <dl className="flex flex-wrap gap-x-3 gap-y-1 font-bold">{reviewChoices.map(({ id, label }, index) => <div key={id}><dt className="inline">{label}: </dt><dd className="inline">{result.mix === null ? 'Not provided' : `${format.format(result.mix[index])}%`}</dd></div>)}</dl>
+              <p className="muted mt-1 text-xs">Review participation: {result.participation === null ? 'Not provided' : `${format.format(result.participation)}%`}</p>
+            </div> : <p className="mt-2 text-sm font-bold">{result.measure === null ? 'Not provided' : `${format.format(result.measure)}%`}</p>}
           </fieldset>
         ))}
       </div>
       <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
-        <ScenarioInput label={`Stop threshold (${units} ${isRating ? 'lower' : 'higher'})`} max={isRating ? 4 : 100} value={threshold} update={setThreshold} />
+        <ScenarioInput label={`Stop threshold (${units} ${isReview ? 'lower' : 'higher'})`} max={isReview ? 4 : 100} value={threshold} update={setThreshold} />
         <div className="rounded-xl bg-[var(--sage)] px-3 py-2.5 text-sm" aria-live="polite">
-          <p>Test minus control: <strong>{difference === null ? 'Not provided' : `${difference > 0 ? '+' : ''}${format.format(difference)} ${units}`}</strong></p>
+          <p>{isReview ? 'Recommend share, test minus control:' : 'Test minus control:'} <strong>{difference === null ? 'Not provided' : `${difference > 0 ? '+' : ''}${format.format(difference)} ${units}`}</strong></p>
           <p className="mt-1"><span className={`status ${insufficient ? 'status-neutral' : breach ? 'status-warn' : 'status-good'}`}>{status}</span></p>
           {insufficient && breach && <p className="muted mt-1 text-xs">The observed difference reaches the proposed threshold.</p>}
         </div>

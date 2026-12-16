@@ -112,7 +112,6 @@ export default function Index() {
         <div className="disclaimer"><Info size={15} aria-hidden="true" /> Concept prototype for a product exercise. Not Hipcamp data.</div>
       </div>
       <main className="lp-wrap main-space">
-        <GuidedDemo step={demoStep} ready={ready} complete={demoComplete} next={advanceDemo} restart={restartDemo} />
         <section className="intro" aria-labelledby="screen-title">
           <div>
             <p className="eyebrow intro-label"><span /> THE COLD START PROJECT <span className="separator" /> {section.label}</p>
@@ -128,6 +127,7 @@ export default function Index() {
             </div>
           </aside>
         </section>
+        <GuidedDemo step={demoStep} ready={ready} complete={demoComplete} next={advanceDemo} restart={restartDemo} />
         <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} incentive={incentive} selectIncentive={(nextIncentive) => setDraft(current => ({ ...current, incentive: nextIncentive }))} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} incentive={ready ? incentive : 'None'} matchEnabled={matchEnabled} setMatchEnabled={setMatchEnabled} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>

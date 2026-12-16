@@ -94,7 +94,7 @@ function FunnelSignals() {
     <section className="surface cohort-card" aria-labelledby="funnel-title">
       <div className="flex gap-3"><span className="section-icon"><Filter size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">DIAGNOSE BEFORE SUBSIDIZING</p><h2 id="funnel-title">The eligible listing funnel</h2><p className="muted mt-1 text-sm">Measure where campers drop off before choosing a lever.</p></div></div>
       <ol className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">{stages.map(stage => <li key={stage} className="rounded-xl border border-[var(--line)] p-3 text-sm"><p className="font-extrabold">{stage}</p><p className="muted">Baseline: not provided</p></li>)}</ol>
-      <aside className="credit-banner"><div><h3>When to test an incentive</h3><p className="mt-1 text-sm">Investigate price only if visits are healthy but bookings lag. Check comparable prices and rule out availability and trust barriers before testing one offer against the same experience without it. Low visits call for better matching or clearer listing information, not a subsidy.</p></div></aside>
+      <aside className="credit-banner"><div><h3>When to test an incentive</h3><p className="mt-1 text-sm">Investigate price only if visits are healthy but bookings lag. Compare displayed all-in totals for similar nearby stays and dates; check availability, amenity fit, and trust before testing one offer against the same experience without it. Low visits call for better matching or clearer listing information, not a subsidy.</p></div></aside>
     </section>
   );
 }

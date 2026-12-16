@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { BellRing, LockKeyhole } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { fernHollowAmenities } from './fernHollowAmenities';
 
 export function MatchPreview({ ready, enabled, setEnabled }: { ready: boolean; enabled: boolean; setEnabled: (value: boolean) => void }) {
   const [cap, setCap] = useState('');
+  const [requiresToilet, setRequiresToilet] = useState(false);
   const previewing = ready && enabled;
+  const fitsCamper = !requiresToilet || fernHollowAmenities.toilet.available;
   const invalidCap = cap !== '' && (!Number.isSafeInteger(Number(cap)) || Number(cap) < 1);
 
   return (
@@ -17,13 +20,14 @@ export function MatchPreview({ ready, enabled, setEnabled }: { ready: boolean; e
         </div>
         <Switch id="preview-match" className="lp-switch mt-1 shrink-0" checked={previewing} disabled={!ready} onCheckedChange={setEnabled} aria-describedby="match-help" />
       </div>
-      <p id="match-help" className="muted mt-3 text-sm">{ready ? 'Preview an alert for campers who saved a search or wishlisted a stay in Pinewater Valley.' : 'Pass readiness to preview an alert to campers who already showed interest in Pinewater Valley.'}</p>
+      <p id="match-help" className="muted mt-3 text-sm">{ready ? 'Preview an alert when a camper saved a search or wishlisted a stay in Pinewater Valley and the listing fits their needs.' : 'Pass readiness to preview an alert to campers who already showed interest in Pinewater Valley.'}</p>
       <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
         <label className="text-sm font-bold">Maximum alerts per listing<span className="assumption">Assumption (edit me)</span><Input type="number" min={1} step={1} className="lp-input" placeholder="Not provided" value={cap} onChange={event => setCap(event.target.value)} aria-invalid={invalidCap || undefined} aria-describedby={invalidCap ? 'match-cap-error' : undefined} />{invalidCap && <span id="match-cap-error" className="field-error">Enter a positive whole number.</span>}</label>
-        <dl className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><dt className="font-extrabold">Matching campers</dt><dd className="muted">Not provided</dd><dd className="muted mt-0.5 text-xs">Source: Hipcamp saved searches and wishlists.</dd></dl>
+        <dl className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><dt className="font-extrabold">Matching campers</dt><dd className="muted">Not provided</dd><dd className="muted mt-0.5 text-xs">Proposed inputs: saved searches, wishlists, and campsite requirements.</dd></dl>
       </div>
+      <label className="mt-3 flex w-fit cursor-pointer items-start gap-2.5 rounded-lg text-sm font-bold"><input type="checkbox" checked={requiresToilet} onChange={event => setRequiresToilet(event.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /> Camper needs an on-site toilet</label>
       <div aria-live="polite">
-        {previewing ? <div className="preview-note"><BellRing size={18} className="shrink-0" aria-hidden="true" /><div><p className="eyebrow listing-kicker">NOTIFICATION PREVIEW · NOT SENT</p><h3 className="font-extrabold">New and verified near you</h3><p className="muted mt-1 text-sm">Fern Hollow Camp is a new woodland tent site in Pinewater Valley, an area you saved.</p><p className="muted mt-1 text-xs">“New and verified” describes checks Hipcamp can substantiate. It doesn’t guarantee the stay.</p></div></div> : !ready && <p className="muted mt-3 flex items-center gap-1.5 text-xs"><LockKeyhole size={14} aria-hidden="true" /> Match alert locked until the listing passes.</p>}
+        {!ready ? <p className="muted mt-3 flex items-center gap-1.5 text-xs"><LockKeyhole size={14} aria-hidden="true" /> Match alert locked until the listing passes.</p> : previewing && (fitsCamper ? <div className="preview-note"><BellRing size={18} className="shrink-0" aria-hidden="true" /><div><p className="eyebrow listing-kicker">NOTIFICATION PREVIEW · NOT SENT</p><h3 className="font-extrabold">New campsite in an area you saved</h3><p className="muted mt-1 text-sm">Fern Hollow Camp is a woodland tent site in Pinewater Valley for self-contained campers. {fernHollowAmenities.toilet.label}. Bring drinking water.</p></div></div> : <div className="preview-note"><div><p className="font-extrabold">No match · No alert</p><p className="muted mt-1 text-sm">The camper needs an on-site toilet. Fern Hollow passes the readiness gate, but it doesn’t meet that requirement.</p></div></div>)}
       </div>
     </section>
   );

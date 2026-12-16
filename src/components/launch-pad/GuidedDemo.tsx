@@ -5,7 +5,7 @@ const steps = [
   { title: 'Needs coaching', narration: 'Start with the failed checks: Fern Hollow needs coaching before it can be matched to campers.' },
   { title: 'Fix the checks', narration: 'Apply the fictional fixes to clear the failed checks before sending any campers to the listing.' },
   { title: 'Passes the gate', narration: 'Passing the gate makes the listing eligible for a match alert; the recommended first test has no incentive.' },
-  { title: 'Camper view', narration: 'Preview the alert for campers who already showed interest in Pinewater Valley, without changing ranking or subsidizing the stay.' },
+  { title: 'Camper view', narration: 'Preview an alert for campers who saved Pinewater Valley and whose needs fit the campsite, without changing ranking or subsidizing the stay.' },
   { title: 'Levers', narration: 'Use the booking funnel to see whether price is worth investigating before modeling an incentive.' },
   { title: 'Test plan', narration: 'Compare alerts against the current experience, and scale only if bookings lead to completed stays without worsening camper outcomes.' },
 ];

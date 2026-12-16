@@ -13,11 +13,11 @@ const listingOptions = [
 export const gateChecks = [
   { id: 'photos', icon: Camera, title: 'Listing photos meet the minimum count', detail: 'Count the photos uploaded to the listing. Count alone doesn’t verify their accuracy.', fix: 'Add enough listing photos to meet the minimum.' },
   { id: 'description', icon: FileText, title: 'Listing description and arrival fields are filled', detail: 'Check that the listing says what’s included, how to arrive, and what to bring.', fix: 'Complete the description and arrival fields.' },
-  { id: 'toilet', icon: ClipboardCheck, title: 'Structured toilet details are complete', detail: 'Check that toilet type, privacy, and distance from the site are recorded in their own fields.', fix: 'Fill in the toilet type, privacy, and distance fields.' },
+  { id: 'toilet', icon: ClipboardCheck, title: 'Toilet availability is explicitly disclosed', detail: '“No toilet on site” can be a complete disclosure where applicable requirements allow it. If a toilet is provided, record its type, privacy, and distance. A blank field does not pass.', fix: 'State whether there is a toilet on site. If there is one, add its type, privacy, and distance.' },
   { id: 'privacy', icon: Trees, title: 'Site privacy and shared access are disclosed', detail: 'Check that the listing describes screening, neighbors, and shared spaces.', fix: 'Record the site’s privacy and shared access.' },
   { id: 'response', icon: Clock, title: 'Response time computed from messages', detail: 'Use Hipcamp messaging timestamps, not a host promise. Measured response time: Not provided.', fix: 'Review messaging history; keep this check open until response time can be computed.' },
   { id: 'calendar', icon: CalendarDays, title: 'Calendar has bookable dates', detail: 'Check availability against the booking calendar.', fix: 'Open upcoming nights on the calendar.' },
-  { id: 'pricing', icon: Tag, title: 'Price is within a band of nearby comparables', detail: 'Compare the nightly price with similar nearby stays. Comparable band: Not provided.', fix: 'Adjust the nightly rate into the nearby comparable band.' },
+  { id: 'pricing', icon: Tag, title: 'All-in price is within the nearby comparable band', detail: 'Compare the displayed trip total with nearby stays for similar dates and amenities. Comparable band: Not provided.', fix: 'Review the all-in trip price against comparable nearby stays.' },
 ] as const;
 
 type Photos = { actual: string; minimum: string };
@@ -40,7 +40,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
     <div className="gate-grid">
       <section className="surface checklist" aria-labelledby="checklist-title">
         <div className="checklist-head">
-          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Every check must pass before the listing qualifies for a match alert.</p></div></div>
+          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Every check must pass to make the listing eligible for alerts. A match still depends on what the camper needs.</p></div></div>
           <span className={`status ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}{ready ? 'Pass · Ready to launch' : 'Fail · Needs coaching'}</span>
         </div>
         <div className="progress-track" aria-hidden="true"><div style={{ width: `${(gateChecks.length - remaining.length) / gateChecks.length * 100}%` }} /></div>

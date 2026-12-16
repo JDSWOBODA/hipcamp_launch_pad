@@ -27,7 +27,7 @@ export const pilotScenarios = [
   {
     id: 'weak-conversion',
     title: 'Healthy visits, weak booking conversion',
-    takeaway: 'More listings receive a visit, but first bookings don’t rise. Check comparable prices, availability, and trust signals. Test one incentive only if price looks like the barrier.',
+    takeaway: 'More listings receive a visit, but first bookings don’t rise. Compare all-in prices for similar stays and check availability, amenity fit, and trust signals. Test one incentive only if price looks like the barrier.',
     control: { ...control, visits: 72 },
     test: { ...control, visits: 90 },
   },

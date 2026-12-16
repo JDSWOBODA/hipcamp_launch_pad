@@ -40,7 +40,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
     <div className="gate-grid">
       <section className="surface checklist" aria-labelledby="checklist-title">
         <div className="checklist-head">
-          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Every check must pass to make the listing eligible for alerts. A match still depends on what the camper needs.</p></div></div>
+          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Ready means passed the gate, not 'has reviews'.</p><p className="muted mt-1 text-sm">Every check must pass to make the listing eligible for alerts. A match still depends on what the camper needs.</p></div></div>
           <span className={`status ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}{ready ? 'Pass · Ready to launch' : 'Fail · Needs coaching'}</span>
         </div>
         <div className="progress-track" aria-hidden="true"><div style={{ width: `${(gateChecks.length - remaining.length) / gateChecks.length * 100}%` }} /></div>
@@ -75,7 +75,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
                   <span><span className="block text-sm font-extrabold">{name === 'None' ? 'No incentive' : name}</span><span className="muted mt-0.5 block text-[13px] leading-snug">{description}</span></span>
                 </label>)}
               </div>
-              <p id="incentive-options-help" className="muted mt-2 text-xs">Start with no incentive. Test an offer only if the funnel points to price. This choice updates the camper preview, not the calculator.</p>
+              <p id="incentive-options-help" className="muted mt-2 text-xs">Incentive: first to cut. Start with no incentive; test an offer only if listing views are healthy, bookings are weak, and price looks like the barrier. This choice updates the camper preview, not the calculator.</p>
             </fieldset>}
           </div>
         </section>

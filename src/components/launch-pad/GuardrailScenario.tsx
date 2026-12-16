@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { pilotInputs, pilotScenarios, type PilotArm } from './pilotScenarios';
+import { pilotInputs, pilotScenarios, type PilotGroup } from './pilotScenarios';
 import { reviewChoices } from './reviewChoices';
 
 const metrics = [
@@ -13,11 +13,11 @@ const metrics = [
 ] as const;
 
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
-const armTitles = { control: 'Control baseline', test: 'Test result' } as const;
+const armTitles = { control: 'Holdout group', test: 'Test group' } as const;
 const armIds = ['control', 'test'] as const;
 type ArmId = typeof armIds[number];
-type PilotDraft = Record<ArmId, PilotArm>;
-type UpdateArm = (arm: ArmId, field: keyof PilotArm, value: string) => void;
+type PilotDraft = Record<ArmId, PilotGroup>;
+type UpdateArm = (arm: ArmId, field: keyof PilotGroup, value: string) => void;
 
 function readNumber(raw: string, min: number, max: number, whole = false) {
   if (raw === '') return null;
@@ -29,12 +29,12 @@ function count(raw: string, max = Number.MAX_SAFE_INTEGER) {
   return readNumber(raw, 0, max, true);
 }
 
-function funnelCounts(arm: PilotArm) {
+function funnelCounts(arm: PilotGroup) {
   const eligible = readNumber(arm.eligible, 1, Number.MAX_SAFE_INTEGER, true);
-  const visits = count(arm.visits, eligible ?? undefined);
+  const listingViews = count(arm.listingViews, eligible ?? undefined);
   const bookings = count(arm.bookings, eligible ?? undefined);
   const completed = arm.bookings !== '' && bookings === null ? null : count(arm.completed, bookings ?? eligible ?? undefined);
-  return { eligible, visits, bookings, completed };
+  return { eligible, listingViews, bookings, completed };
 }
 
 function rate(numerator: number | null, denominator: number | null) {
@@ -59,7 +59,7 @@ function ScenarioInput({ label, value, update, min = 0, max, whole = false }: { 
 }
 
 const funnelSteps = [
-  { id: 'visits', label: 'Listings with a visit from an interested camper' },
+  { id: 'listingViews', label: 'Listings with a listing view from an interested camper' },
   { id: 'bookings', label: 'Listings with a first booking within 30 days' },
   { id: 'completed', label: 'Listings with a completed first stay' },
 ] as const;
@@ -69,13 +69,13 @@ function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) 
   return (
     <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby="pilot-funnel-title">
       <h4 id="pilot-funnel-title" className="font-extrabold">Pilot funnel</h4>
-      <p className="muted mt-1 text-sm">Count each eligible listing once per outcome. Use the same follow-up period for both groups. Rates are calculated from the eligible listing count.</p>
+      <p className="muted mt-1 text-sm">A listing view is a camper viewing the listing page online. Count each gate-passing listing once per outcome and use the same follow-up period for both groups. Rates use the gate-passing listing count.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {armIds.map(id => {
           const arm = arms[id];
           const { eligible, bookings } = counts[id];
           return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 pb-3 pt-1"><legend className="px-1 text-sm font-extrabold">{armTitles[id]}</legend><div className="grid gap-2 lg:grid-cols-2">
-            <ScenarioInput label="Eligible listings" value={arm.eligible} update={value => update(id, 'eligible', value)} min={1} whole />
+            <ScenarioInput label="Gate-passing listings" value={arm.eligible} update={value => update(id, 'eligible', value)} min={1} whole />
             {funnelSteps.map(({ id: field, label }) => <ScenarioInput key={field} label={label} value={arm[field]} update={value => update(id, field, value)} max={(field === 'completed' ? bookings ?? eligible : eligible) ?? undefined} whole />)}
           </div></fieldset>;
         })}
@@ -84,7 +84,7 @@ function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) 
         {funnelSteps.map(({ id, label }) => {
           const controlRate = rate(counts.control[id], counts.control.eligible);
           const testRate = rate(counts.test[id], counts.test.eligible);
-          return <div key={id} className="rounded-xl bg-[var(--sage)] p-2.5 text-sm"><dt className="font-extrabold">{label}</dt><dd className="muted">Control: {percentage(controlRate)} · Test: {percentage(testRate)}</dd><dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd></div>;
+          return <div key={id} className="rounded-xl bg-[var(--sage)] p-2.5 text-sm"><dt className="font-extrabold">{label}</dt><dd className="muted">Holdout group: {percentage(controlRate)} · Test group: {percentage(testRate)}</dd><dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd></div>;
         })}
       </dl>
     </section>
@@ -137,7 +137,7 @@ function Guardrail({ metric, arms, update, evidenceReviewed }: { metric: typeof 
       <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
         <ScenarioInput label={`Stop threshold (percentage points ${isReview ? 'lower' : 'higher'})`} max={100} value={threshold} update={setThreshold} />
         <div className="rounded-xl bg-[var(--sage)] px-3 py-2.5 text-sm" aria-live="polite">
-          <p>{isReview ? 'Recommend share, test minus control:' : 'Test minus control:'} <strong>{differenceLabel(difference)}</strong></p>
+          <p>{isReview ? 'Recommend share, test group minus holdout group:' : 'Test group minus holdout group:'} <strong>{differenceLabel(difference)}</strong></p>
           <p className="mt-1"><span className={`status ${insufficient ? 'status-neutral' : breach ? 'status-warn' : 'status-good'}`}>{status}</span></p>
           {insufficient && breach && <p className="muted mt-1 text-xs">The observed difference reaches the proposed threshold.</p>}
         </div>
@@ -184,7 +184,7 @@ export function GuardrailScenario() {
   return (
     <div className="mt-4 border-t border-[var(--line)] pt-4">
       <h3 className="flex items-center gap-2 font-extrabold"><ClipboardCheck size={18} aria-hidden="true" /> Camper guardrails</h3>
-      <p className="muted mt-1 text-sm">Compare gate-passing new listings in the same pilot markets, over the same period: alerts for the test group, no alerts for the holdout. Actual control baseline and test results: Not provided. The brief’s overall booking rate is not the gated baseline.</p>
+      <p className="muted mt-1 text-sm">Compare gate-passing new listings over the same period: the match addition in existing alerts for the test group, and the current experience for the holdout group. Actual holdout baseline and test results: Not provided. The brief’s overall booking rate is not the gate-passing baseline.</p>
       <div className="preview-note"><AlertTriangle size={17} className="shrink-0" aria-hidden="true" /><p className="text-sm"><strong>Safety override:</strong> Pause and investigate a credible serious safety incident linked to the pilot without waiting for a rate threshold.</p></div>
       <details className="mt-3 rounded-xl border border-[var(--line)] p-3 sm:p-4">
         <summary className="cursor-pointer font-extrabold text-[var(--green)]">Try a scenario</summary>

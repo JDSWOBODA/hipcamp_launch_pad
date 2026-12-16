@@ -5,9 +5,9 @@ const steps = [
   { title: 'Needs coaching', narration: 'Start with the failed checks: Fern Hollow needs coaching before it can be matched to campers.' },
   { title: 'Fix the checks', narration: 'Apply the fictional fixes to clear the failed checks before sending any campers to the listing.' },
   { title: 'Passes the gate', narration: 'Passing the gate makes the listing eligible for a match alert; the recommended first test has no incentive.' },
-  { title: 'Camper view', narration: 'Preview an alert for campers who saved Pinewater Valley and whose needs fit the campsite, without changing ranking or subsidizing the stay.' },
-  { title: 'Levers', narration: 'Use the booking funnel to see whether price is worth investigating before modeling an incentive.' },
-  { title: 'Test plan', narration: 'Compare alerts against the current experience, and scale only if bookings lead to completed stays without worsening camper outcomes.' },
+  { title: 'Camper view', narration: 'Preview adding Fern Hollow to an existing saved-search alert for campers whose needs fit the campsite. Nothing is sent, and ranking stays unchanged.' },
+  { title: 'Levers', narration: 'Look at nights added as well as bookings. Consider an incentive only if listing views are healthy but bookings are weak and price looks like the barrier.' },
+  { title: 'Test plan', narration: 'Compare gate-passing test and holdout groups. Expand on completed, reviewed stays without worsening camper outcomes, not on listing count.' },
 ];
 
 export function GuidedDemo({ step, ready, complete, next, restart }: { step: number; ready: boolean; complete: boolean; next: () => void; restart: () => void }) {

@@ -9,10 +9,10 @@ import { GuidedDemo } from '@/components/launch-pad/GuidedDemo';
 import { incentiveOptions, type ListingIncentive } from '@/components/launch-pad/incentives';
 
 const sections = {
-  gate: { title: 'Quality & readiness gate', label: 'HOST READINESS', description: 'Help ready listings earn a first booking within 30 days by making them easier to trust and matching them with campers who already showed interest in the area.' },
-  camper: { title: 'Trust before reviews', label: 'CAMPER EXPERIENCE', description: 'Show what Hipcamp can substantiate before reviews exist, then preview an alert for campers interested in the area—without changing ranking or offering a subsidy.' },
-  cohort: { title: 'Cohort & levers', label: 'DECISION MODEL', description: 'Use the eligible-listing funnel to find where campers drop off. Model an incentive only if the evidence points to price.' },
-  test: { title: 'Test plan', label: 'EXPERIMENT DESIGN', description: 'Test match alerts without a subsidy first. Add an incentive only if funnel evidence points to price, and don’t scale unless bookings turn into completed stays without harming campers.' },
+  gate: { title: 'Quality & readiness gate', label: 'HOST READINESS', description: 'Help new listings pass the readiness checks, then match ready listings with campers who already showed interest in the area.' },
+  camper: { title: 'Trust before reviews', label: 'CAMPER EXPERIENCE', description: 'See what campers can learn before reviews exist, and preview a match in an existing alert without changing ranking or offering a subsidy.' },
+  cohort: { title: 'Cohort & levers', label: 'DECISION MODEL', description: 'Use the funnel to find where campers drop off. Model bookings and net nights together, and consider an incentive only if the evidence points to price.' },
+  test: { title: 'Test plan', label: 'EXPERIMENT DESIGN', description: 'Compare gate-passing listings with and without the match addition in existing alerts. Start without a subsidy and expand on completed, reviewed stays without harming campers.' },
 };
 
 const readinessKey = 'launch-pad:fern-hollow:readiness';

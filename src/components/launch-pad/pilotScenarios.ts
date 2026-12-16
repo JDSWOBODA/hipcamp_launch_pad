@@ -1,9 +1,9 @@
-export const blankPilotArm = {
-  eligible: '', visits: '', bookings: '', completed: '', recommend: '', mixed: '', notRecommended: '', cancellations: '', refunds: '', contacts: '',
+export const blankPilotGroup = {
+  eligible: '', listingViews: '', bookings: '', completed: '', recommend: '', mixed: '', notRecommended: '', cancellations: '', refunds: '', contacts: '',
 };
 
-export type PilotArm = typeof blankPilotArm;
-type PilotCounts = Partial<Record<keyof PilotArm, number>>;
+export type PilotGroup = typeof blankPilotGroup;
+type PilotCounts = Partial<Record<keyof PilotGroup, number>>;
 
 const control: PilotCounts = {
   eligible: 100, bookings: 40, completed: 32, recommend: 20, mixed: 3, notRecommended: 1, cancellations: 1, refunds: 1, contacts: 2,
@@ -26,16 +26,16 @@ export const pilotScenarios = [
   },
   {
     id: 'weak-conversion',
-    title: 'Healthy visits, weak booking conversion',
-    takeaway: 'More listings receive a visit, but first bookings don’t rise. Compare all-in prices for similar stays and check availability, amenity fit, and trust signals. Test one incentive only if price looks like the barrier.',
-    control: { ...control, visits: 72 },
-    test: { ...control, visits: 90 },
+    title: 'Healthy listing views, weak booking conversion',
+    takeaway: 'More listings get at least one listing view, but first bookings don’t rise. Compare all-in prices for similar stays and check availability, amenity fit, and trust signals. Test one incentive only if price looks like the barrier.',
+    control: { ...control, listingViews: 72 },
+    test: { ...control, listingViews: 90 },
   },
 ] satisfies { id: string; title: string; takeaway: string; control: PilotCounts; test: PilotCounts }[];
 
-export function pilotInputs(counts?: PilotCounts): PilotArm {
-  const inputs = { ...blankPilotArm };
-  for (const key of Object.keys(inputs) as (keyof PilotArm)[]) {
+export function pilotInputs(counts?: PilotCounts): PilotGroup {
+  const inputs = { ...blankPilotGroup };
+  for (const key of Object.keys(inputs) as (keyof PilotGroup)[]) {
     const count = counts?.[key];
     if (count !== undefined) inputs[key] = String(count);
   }

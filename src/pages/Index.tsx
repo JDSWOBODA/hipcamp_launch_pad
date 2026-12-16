@@ -31,7 +31,7 @@ export default function Index() {
           <div className="lp-wrap header-inner">
             <div className="flex items-center gap-3">
               <span className="brand-mark"><TentTree size={23} strokeWidth={1.8} aria-hidden="true" /></span>
-              <span><span className="block text-[23px] font-extrabold leading-none tracking-tight">Launch Pad</span><span className="brand-caption">MARKETPLACE LAB</span></span>
+              <span><span className="block text-[23px] font-extrabold leading-none tracking-tight">Hipcamp Launch Pad Beta</span><span className="brand-caption">MARKETPLACE LAB</span></span>
             </div>
             <TabsList aria-label="Prototype sections" className="lp-tabs">
               <TabsTrigger ref={gateTab} value="gate"><ShieldCheck size={16} aria-hidden="true" /><span>Readiness gate</span></TabsTrigger>
@@ -59,7 +59,7 @@ export default function Index() {
         <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} photos={photos} setPhotos={setPhotos} toggle={(id) => setChecks(current => ({ ...current, [id]: !current[id] }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>
-        <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Launch Pad · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings and scenarios</span></footer>
+        <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings and scenarios</span></footer>
       </main>
     </Tabs>
   );

@@ -1,7 +1,6 @@
-import { ClipboardCheck, FlaskConical, ShieldCheck } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { FlaskConical, ShieldCheck } from 'lucide-react';
+import { GuardrailScenario } from './GuardrailScenario';
 
-const camperMetrics = ['First-stay rating', 'Cancellation rate', 'Refund rate', 'Support contact rate'];
 const assumptions = [
   'How search treats new listings today',
   'Whether alerts and saved searches exist',
@@ -26,8 +25,7 @@ export function TestPlan() {
           <div className="rounded-xl border border-[var(--line)] p-3 text-sm"><h3 className="font-extrabold">Hosts</h3><ul className="muted mt-1 list-disc space-y-1 pl-4"><li>First booking within 30 days</li><li>First completed, reviewed stay</li><li>Still active at six months</li></ul><p className="muted mt-2 text-xs">Eligible-cohort baselines: Not provided</p></div>
           <div className="rounded-xl border border-[var(--line)] p-3 text-sm"><h3 className="font-extrabold">Marketplace</h3><ul className="muted mt-1 list-disc space-y-1 pl-4"><li>Cannibalization: bookings displaced from other listings or later periods</li><li>Incentive cost per incremental booking</li></ul><p className="muted mt-2 text-xs">Baselines: Not provided</p></div>
         </div>
-        <h3 className="font-extrabold">Campers</h3><p className="muted mt-1 text-sm">Agree on stop thresholds before sending any alerts.</p>
-        <ul className="guardrails">{camperMetrics.map(name => <li key={name}><ClipboardCheck size={18} aria-hidden="true" /><div><p className="font-extrabold">{name}</p><p className="muted text-sm">Baseline: not provided</p></div><label>Stop threshold<span className="sr-only"> for {name}</span><span className="assumption">Assumption (edit me)</span><Input className="lp-input" placeholder="Not provided" /></label></li>)}</ul>
+        <GuardrailScenario />
       </section>
       <aside className="review-rule" aria-labelledby="decision-rule-title"><ShieldCheck size={20} className="shrink-0" aria-hidden="true" /><div><h2 id="decision-rule-title" className="eyebrow mb-1">DECISION RULE</h2><p><strong>Don’t scale on booking lift alone.</strong> If bookings rise but completed stays don’t, camper guardrails worsen, or the lift is mostly displacement, stop and diagnose.</p></div></aside>
       <div className="grid gap-5 md:grid-cols-2">

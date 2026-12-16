@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CalendarCheck, Camera, Check, Clock, Gift, LockKeyhole, MapPin, Mountain, ShieldCheck, Sparkles, Toilet, Trees } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { incentiveOptions, type ListingIncentive } from './incentives';
 
 const signals = {
   photos: { icon: Camera, title: 'Verified photos', detail: 'Photos have been checked against the listing’s description of the pitch, trail, and shared facilities.' },
@@ -22,10 +23,11 @@ const listings = {
   established: { title: 'Golden Bluff Camp', summary: 'Open meadow tent site', host: 'Sage', location: 'Pinewater Valley', photo: 'meadow', description: 'An open meadow pitch with a view across the valley. The listing describes how to reach the pitch and where to find the shared facilities.' },
 };
 
-export function Camper({ ready, goToGate }: { ready: boolean; goToGate: () => void }) {
+export function Camper({ ready, incentive, goToGate }: { ready: boolean; incentive: ListingIncentive; goToGate: () => void }) {
   const [persona, setPersona] = useState<keyof typeof personas>('First-time camper');
   const [selected, setSelected] = useState<keyof typeof listings>('new');
   const listing = listings[selected];
+  const offer = incentiveOptions.find(({ name }) => name === incentive);
   const activePersona = personas[persona];
   return (
     <div className="space-y-5">
@@ -36,13 +38,13 @@ export function Camper({ ready, goToGate }: { ready: boolean; goToGate: () => vo
       <div className="camper-grid">
         <section aria-labelledby="search-title"><div className="view-heading"><p className="eyebrow listing-kicker">CAMPER PREVIEW</p><h2 id="search-title">Search results</h2><p className="muted mt-1 text-sm">Compare the new listing mockup with an established one.</p></div>
           <div className="space-y-3">{(['new', 'established'] as const).map((kind) => { const item = listings[kind]; return <button key={kind} className="result-card" aria-pressed={selected === kind} onClick={() => setSelected(kind)}><span className={`photo ${item.photo} result-photo`} aria-hidden="true"><Mountain size={24} /></span><span className="min-w-0 flex-1"><span className={`status ${kind === 'new' && ready ? 'status-good' : 'status-neutral'}`}>{kind === 'established' ? 'Established' : ready ? 'New and verified' : 'New · Draft preview'}</span><span className="result-title">{item.title}</span><span className="muted block text-sm">{item.summary}</span></span><ArrowRight size={17} className="shrink-0" aria-hidden="true" /></button>; })}</div>
-          {!ready && <div className="preview-note"><LockKeyhole size={17} className="shrink-0" aria-hidden="true"/><div><p className="text-sm">Fern Hollow is shown here for comparison only. It won’t get boosted placement or the credit until it passes the gate.</p><Button variant="link" className="text-link" onClick={goToGate}>Return to readiness gate <ArrowRight size={15} aria-hidden="true" /></Button></div></div>}
+          {!ready && <div className="preview-note"><LockKeyhole size={17} className="shrink-0" aria-hidden="true"/><div><p className="text-sm">Fern Hollow is shown here for comparison only. It won’t get boosted placement or an incentive until it passes the gate.</p><Button variant="link" className="text-link" onClick={goToGate}>Return to readiness gate <ArrowRight size={15} aria-hidden="true" /></Button></div></div>}
         </section>
         <article className="surface overflow-hidden" aria-labelledby="camper-listing-title">
           <div className={`photo ${listing.photo} detail-photo`} aria-hidden="true"><span className="photo-tag">FICTIONAL LISTING</span><Mountain className="photo-mark" size={35} strokeWidth={1.35} /></div>
           <div className="detail-body" aria-live="polite"><p className="eyebrow listing-kicker">LISTING DETAIL</p><h2 id="camper-listing-title" className="detail-title">{listing.title}</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> {listing.location} · Hosted by {listing.host}</p><p className="mt-3 text-sm leading-relaxed">{listing.description}</p>
           {selected === 'new' ? <><section className="trust-panel" aria-labelledby="trust-title"><div className="flex items-center gap-2"><ShieldCheck size={19} aria-hidden="true"/><h3 id="trust-title">{ready ? 'New and verified' : 'Trust panel preview'}</h3></div><p className="muted mb-2 mt-1 text-sm">{ready ? 'No reviews yet. Here’s what you can check before booking.' : 'Proposed signals, not a live verification badge.'}</p><ol>{activePersona.order.map((key) => { const { icon: Icon, title, detail } = signals[key]; return <li key={key}><Icon size={17} aria-hidden="true"/><div><p className="font-bold">{title}</p><p className="muted text-sm">{detail}</p></div></li>; })}</ol></section>
-          <div className="credit-banner"><span className="coach-icon"><Gift size={19} aria-hidden="true" /></span><div><h3>Founding guest credit</h3><p className="text-sm">{ready ? 'Available in this prototype for an eligible completed stay and honest review. Credit amount: Not provided.' : 'Locked in this preview. The credit appears as available only after the listing passes the readiness gate.'}</p></div></div></> : <div className="trust-panel"><div className="flex items-center gap-2"><Check size={18} aria-hidden="true"/><h3>Established listing</h3></div><p className="muted mt-2 text-sm">An established listing can build confidence through past guest reviews. Review score and count: Not provided. This listing isn’t part of the new-listing incentive.</p></div>}
+          {ready && offer && <div className="credit-banner"><span className="coach-icon"><Gift size={19} aria-hidden="true" /></span><div><h3>{offer.camperTitle}</h3><p className="text-sm">{offer.camperDescription}</p></div></div>}</> : <div className="trust-panel"><div className="flex items-center gap-2"><Check size={18} aria-hidden="true"/><h3>Established listing</h3></div><p className="muted mt-2 text-sm">An established listing can build confidence through past guest reviews. Review score and count: Not provided. This listing isn’t part of the new-listing incentive.</p></div>}
           </div>
         </article>
       </div>

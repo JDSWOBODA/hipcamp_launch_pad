@@ -2,7 +2,12 @@ import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, CircleHelp, Clipb
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { incentiveOptions } from './incentives';
+import { incentiveOptions, type ListingIncentive } from './incentives';
+
+const listingOptions = [
+  { name: 'None', description: 'Use new-listing exposure without an incentive.' },
+  ...incentiveOptions,
+] as const;
 
 export const gateChecks = [
   { id: 'photos', icon: Camera, title: 'Minimum photo count', detail: 'Show the site, access route, and shared facilities.', fix: 'Add enough verified photos to meet the minimum.' },
@@ -22,10 +27,12 @@ type GateProps = {
   photos: Photos;
   setPhotos: (value: Photos) => void;
   toggle: (id: string) => void;
+  incentive: ListingIncentive;
+  selectIncentive: (value: ListingIncentive) => void;
   preview: () => void;
 };
 
-export function Gate({ readiness, ready, photos, setPhotos, toggle, preview }: GateProps) {
+export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, selectIncentive, preview }: GateProps) {
   const remaining = gateChecks.filter(({ id }) => !readiness[id]);
   return (
     <div className="gate-grid">
@@ -57,21 +64,21 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, preview }: G
           <div className="photo woodland gate-photo" aria-hidden="true"><span className="photo-tag">FICTIONAL LISTING</span><Mountain className="photo-mark" size={33} strokeWidth={1.35} /></div>
           <div className="listing-body"><p className="eyebrow listing-kicker">NEW HOST SPOTLIGHT</p><h2 id="listing-title">Fern Hollow Camp</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> Pinewater Valley · Hosted by Rowan</p>
             <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">{ready ? 'Exposure & incentives unlocked' : 'Exposure & incentives locked'}</p><p className="muted mt-0.5 text-xs">{ready ? 'This listing can receive new-listing exposure and incentives.' : 'Pass every check to qualify for a new-listing boost.'}</p></div></div>
-            {ready && <section className="mt-4" aria-labelledby="incentive-options-title">
-              <h3 id="incentive-options-title" className="eyebrow listing-kicker flex items-center gap-2"><Gift size={15} aria-hidden="true" /> INCENTIVE OPTIONS</h3>
-              <ul className="mt-2 space-y-2">
-                {incentiveOptions.map(({ name, description }) => <li key={name} className="rounded-xl border border-[var(--line)] px-3 py-2">
-                  <p className="text-sm font-extrabold">{name}</p>
-                  <p className="muted mt-0.5 text-[13px] leading-snug">{description}</p>
-                </li>)}
-              </ul>
-              <p className="muted mt-2 text-xs">Prototype options only. Explore costs and lift in Cohort &amp; levers.</p>
-            </section>}
+            {ready && <fieldset className="mt-4 min-w-0" aria-describedby="incentive-options-help">
+              <legend className="eyebrow listing-kicker"><span className="flex items-center gap-2"><Gift size={15} aria-hidden="true" /> CHOOSE A LISTING INCENTIVE</span></legend>
+              <div className="mt-2 space-y-2">
+                {listingOptions.map(({ name, description }) => <label key={name} className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--line)] px-3 py-2 hover:border-[var(--green)] has-[:checked]:border-[var(--green)] has-[:checked]:bg-[var(--sage)]">
+                  <input type="radio" name="listing-incentive" value={name} checked={incentive === name} onChange={() => selectIncentive(name)} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" />
+                  <span><span className="block text-sm font-extrabold">{name === 'None' ? 'No incentive' : name}</span><span className="muted mt-0.5 block text-[13px] leading-snug">{description}</span></span>
+                </label>)}
+              </div>
+              <p id="incentive-options-help" className="muted mt-2 text-xs">This choice updates the camper preview only. No real offer is applied.</p>
+            </fieldset>}
           </div>
         </section>
         <section className="coach-card" aria-labelledby="coach-title">
           <div className="flex items-center gap-3"><span className="coach-icon">{ready ? <Check size={19} aria-hidden="true" /> : <TriangleAlert size={19} aria-hidden="true" />}</span><div><p className="eyebrow">{ready ? 'GATE PASSED' : 'HOST COACHING'}</p><h2 id="coach-title">{ready ? 'Ready for campers' : 'What to fix, in order'}</h2></div></div>
-          {ready ? <p className="muted my-4 text-sm">All checks pass. Preview the trust signals and Founding guest credit that campers will see.</p> : <ol className="coach-list">{remaining.map(({ id, fix }, i) => <li key={id}><span aria-hidden="true">{i + 1}</span>{fix}</li>)}</ol>}
+          {ready ? <p className="muted my-4 text-sm">All checks pass. See the trust signals and any selected incentive in the camper preview.</p> : <ol className="coach-list">{remaining.map(({ id, fix }, i) => <li key={id}><span aria-hidden="true">{i + 1}</span>{fix}</li>)}</ol>}
           <Button className={ready ? 'lp-button primary' : 'lp-button secondary'} onClick={preview}>Preview camper view <ArrowRight size={16} aria-hidden="true" /></Button>
         </section>
       </div>

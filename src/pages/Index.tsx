@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Gate, gateChecks } from '@/components/launch-pad/Gate';
 import { Camper } from '@/components/launch-pad/Camper';
 import { Cohort } from '@/components/launch-pad/Cohort';
+import { incentiveOptions, type ListingIncentive } from '@/components/launch-pad/incentives';
 
 const sections = {
   gate: { title: 'Quality & readiness gate', label: 'HOST READINESS', description: 'Help good new listings earn a first booking within 30 days, without lowering the bar for campers. The gate decides who gets a boost.' },
@@ -14,6 +15,7 @@ const sections = {
 const readinessKey = 'launch-pad:fern-hollow:readiness';
 const defaultReadiness = {
   photos: { actual: '3', minimum: '5' },
+  incentive: 'None' as ListingIncentive,
   checks: { description: true, toilet: true, privacy: true, response: true, calendar: true, pricing: false } as Record<string, boolean>,
 };
 
@@ -26,7 +28,8 @@ export default function Index() {
       const saved = JSON.parse(sessionStorage.getItem(readinessKey) ?? 'null');
       if (typeof saved?.photos?.actual === 'string' && typeof saved?.photos?.minimum === 'string' &&
         Object.keys(defaultReadiness.checks).every(id => typeof saved.checks?.[id] === 'boolean')) {
-        return { photos: saved.photos, checks: saved.checks };
+        const incentive = incentiveOptions.find(({ name }) => name === saved.incentive)?.name ?? 'None';
+        return { photos: saved.photos, checks: saved.checks, incentive };
       }
     } catch {
       // Storage can be unavailable in a restricted preview.
@@ -41,7 +44,7 @@ export default function Index() {
     }
   }, [draft]);
 
-  const { photos, checks } = draft;
+  const { photos, checks, incentive } = draft;
   const actual = Number(photos.actual);
   const minimum = Number(photos.minimum);
   const photoReady = photos.actual !== '' && Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && minimum >= 1 && actual >= minimum;
@@ -81,8 +84,8 @@ export default function Index() {
             <div className="north-flow"><span>First booking</span><ArrowRight size={13} aria-hidden="true"/><span>Completed stay</span><ArrowRight size={13} aria-hidden="true"/><span>Review</span></div>
           </aside>
         </section>
-        <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
-        <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
+        <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} incentive={incentive} selectIncentive={(nextIncentive) => setDraft(current => ({ ...current, incentive: nextIncentive }))} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
+        <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} incentive={ready ? incentive : 'None'} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>
         <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings and scenarios</span></footer>
       </main>

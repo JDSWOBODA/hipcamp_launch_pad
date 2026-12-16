@@ -1,8 +1,9 @@
-import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, CircleHelp, ClipboardCheck, Clock, FileText, Gift, LockKeyhole, MapPin, Mountain, ShieldCheck, Tag, Trees, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, CircleHelp, ClipboardCheck, Clock, FileText, Gift, LockKeyhole, MapPin, ShieldCheck, Tag, Trees, TriangleAlert } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from './incentives';
+import { campPhotos } from './campPhotos';
 
 const listingOptions = [
   { name: 'None', description: 'Start with a match alert, without a ranking change or subsidy.' },
@@ -63,7 +64,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
       </section>
       <div className="gate-side">
         <section className="surface overflow-hidden" aria-labelledby="listing-title">
-          <div className="photo woodland gate-photo" aria-hidden="true"><span className="photo-tag">FICTIONAL LISTING</span><Mountain className="photo-mark" size={33} strokeWidth={1.35} /></div>
+          <div className="photo woodland gate-photo"><img {...campPhotos.woodland} loading="lazy" decoding="async" /><span className="photo-tag">FICTIONAL LISTING</span></div>
           <div className="listing-body"><p className="eyebrow listing-kicker">NEW HOST SPOTLIGHT</p><h2 id="listing-title">Fern Hollow Camp</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> Pinewater Valley · Hosted by Rowan</p>
             <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">{ready ? 'Exposure & incentives unlocked' : 'Exposure & incentives locked'}</p><p className="muted mt-0.5 text-xs">{ready ? 'Start with alerts to interested campers, without changing search ranking or offering a subsidy.' : 'Pass every check to qualify for match alerts and unlock offer previews.'}</p></div></div>
             {ready && <fieldset className="mt-4 min-w-0" aria-describedby="incentive-options-help">

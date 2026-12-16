@@ -120,17 +120,19 @@ export default function Index() {
             <p className="intro-copy">{section.description}</p>
           </div>
           <aside className="north-card">
-            <svg className="contour" viewBox="0 0 180 150" fill="none" aria-hidden="true"><g stroke="currentColor"><path d="M182 12C126-11 96 18 103 53c6 30-24 30-37 49s-9 40 17 52"/><path d="M182 23c-45-22-77 0-69 31 7 32-23 40-36 56s-6 35 17 43"/><path d="M183 35c-38-21-63-3-58 22 6 35-23 48-34 60s-5 28 15 36"/><path d="M184 47c-30-19-52-5-48 17 6 32-24 51-31 59-9 10-3 23 12 30"/><path d="M186 60c-27-18-40-5-39 12 5 28-23 51-30 57-9 9 1 20 13 23"/><path d="M188 73c-22-15-32-3-31 10 2 22-17 42-26 50-10 8 1 17 13 18"/></g></svg>
-            <p className="eyebrow flex items-center gap-2"><Compass size={17} aria-hidden="true" /> THE NORTH STAR</p>
-            <p className="north-title">The first completed, reviewed stay</p>
-            <div className="north-flow"><span>First booking</span><ArrowRight size={13} aria-hidden="true"/><span>Completed stay</span><ArrowRight size={13} aria-hidden="true"/><span>Honest review</span></div>
+            <img className="north-photo" src={`${import.meta.env.BASE_URL}assets/pinewater-lakeshore.png`} alt="" decoding="async" fetchPriority="high" />
+            <div className="north-caption">
+              <p className="eyebrow flex items-center gap-2"><Compass size={17} aria-hidden="true" /> THE NORTH STAR</p>
+              <p className="north-title">The first completed, reviewed stay</p>
+              <div className="north-flow"><span>First booking</span><ArrowRight size={13} aria-hidden="true"/><span>Completed stay</span><ArrowRight size={13} aria-hidden="true"/><span>Honest review</span></div>
+            </div>
           </aside>
         </section>
         <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} incentive={incentive} selectIncentive={(nextIncentive) => setDraft(current => ({ ...current, incentive: nextIncentive }))} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} incentive={ready ? incentive : 'None'} matchEnabled={matchEnabled} setMatchEnabled={setMatchEnabled} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>
         <TabsContent value="test" forceMount hidden={tab !== 'test'} className="lp-panel"><TestPlan /></TabsContent>
-        <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings and scenarios</span></footer>
+        <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings · AI-generated imagery</span></footer>
       </main>
     </Tabs>
   );

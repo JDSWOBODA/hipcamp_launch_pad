@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { ChartNoAxesCombined, ClipboardCheck, RotateCcw, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { incentiveOptions } from './incentives';
 
 const brief = { first: 39, third: 54, sixth: 62, unbooked: 38 };
 const maxLift = 100 - brief.first;
-const incentiveTypes = ['None', 'Discount to high-intent campers', 'Local founding-guest credit', 'Gear-sponsored night'] as const;
+const incentiveTypes = ['None', ...incentiveOptions.map(({ name }) => name)] as const;
 const defaults = { cohort: '1000', incentive: 'Local founding-guest credit' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10' };
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });

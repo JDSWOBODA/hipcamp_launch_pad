@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChartNoAxesCombined, Compass, Eye, Info, ShieldCheck, Sparkles, TentTree } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Gate, gateChecks } from '@/components/launch-pad/Gate';
@@ -11,12 +11,37 @@ const sections = {
   cohort: { title: 'Cohort & levers', label: 'DECISION MODEL', description: 'Start with what the brief tells us, then test what would need to be true for an incentive to pay off.' },
 };
 
+const readinessKey = 'launch-pad:fern-hollow:readiness';
+const defaultReadiness = {
+  photos: { actual: '3', minimum: '5' },
+  checks: { description: true, toilet: true, privacy: true, response: true, calendar: true, pricing: false } as Record<string, boolean>,
+};
+
 export default function Index() {
   const gateTab = useRef<HTMLButtonElement>(null);
   const camperTab = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<keyof typeof sections>('gate');
-  const [photos, setPhotos] = useState({ actual: '3', minimum: '5' });
-  const [checks, setChecks] = useState<Record<string, boolean>>({ description: true, toilet: true, privacy: true, response: true, calendar: true, pricing: false });
+  const [draft, setDraft] = useState((): typeof defaultReadiness => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(readinessKey) ?? 'null');
+      if (typeof saved?.photos?.actual === 'string' && typeof saved?.photos?.minimum === 'string' &&
+        Object.keys(defaultReadiness.checks).every(id => typeof saved.checks?.[id] === 'boolean')) {
+        return { photos: saved.photos, checks: saved.checks };
+      }
+    } catch {
+      // Storage can be unavailable in a restricted preview.
+    }
+    return defaultReadiness;
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(readinessKey, JSON.stringify(draft));
+    } catch {
+      // The checklist still works in memory when storage is unavailable.
+    }
+  }, [draft]);
+
+  const { photos, checks } = draft;
   const actual = Number(photos.actual);
   const minimum = Number(photos.minimum);
   const photoReady = photos.actual !== '' && Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && minimum >= 1 && actual >= minimum;
@@ -56,7 +81,7 @@ export default function Index() {
             <div className="north-flow"><span>First booking</span><ArrowRight size={13} aria-hidden="true"/><span>Completed stay</span><ArrowRight size={13} aria-hidden="true"/><span>Review</span></div>
           </aside>
         </section>
-        <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} photos={photos} setPhotos={setPhotos} toggle={(id) => setChecks(current => ({ ...current, [id]: !current[id] }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
+        <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>
         <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings and scenarios</span></footer>

@@ -90,7 +90,6 @@
 .lp-button.primary { color:white; background:var(--green); }
 .lp-button.primary:hover { background:#24543e; }
 .lp-footer { @apply mt-7 flex flex-wrap justify-between gap-3 border-t py-4 text-xs font-bold; border-color:var(--line); color:var(--muted); }
-.persona-card { @apply flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5; }
 .persona-options { @apply flex flex-wrap gap-2; }
 .persona-button { @apply h-auto rounded-full border px-3 py-2 text-xs font-extrabold shadow-none sm:text-sm; color:var(--forest); border-color:#adb8a9; background:var(--white); }
 .persona-button:hover { background:var(--sage); color:var(--forest); }

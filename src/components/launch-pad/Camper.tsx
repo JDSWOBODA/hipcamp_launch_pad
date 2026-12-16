@@ -16,10 +16,17 @@ const signals = {
   privacy: { icon: Trees, title: 'Privacy and access', detail: 'The clearing is screened by trees, with a shared trail from the parking area.' },
 } as const;
 
-const personas = {
-  'First-time camper': { order: ['promise', 'photos', 'toilet', 'response', 'cancellation', 'privacy'], note: 'Start with reassurance about what happens if the stay isn’t as described.' },
-  'Experienced camper': { order: ['privacy', 'photos', 'response', 'toilet', 'cancellation', 'promise'], note: 'Start with the site layout and access, then help campers assess the listing photos.' },
-  Family: { order: ['toilet', 'cancellation', 'photos', 'privacy', 'promise', 'response'], note: 'Start with bathroom access and flexibility if plans change.' },
+const experienceLevels = {
+  'First-time camper': ['promise', 'photos', 'toilet', 'response', 'cancellation', 'privacy'],
+  'Occasional camper': ['photos', 'toilet', 'cancellation', 'privacy', 'response', 'promise'],
+  'Experienced camper': ['privacy', 'photos', 'response', 'toilet', 'cancellation', 'promise'],
+} as const;
+
+const tripPriorities = {
+  'No priority': [],
+  'Bathrooms & flexible plans': ['toilet', 'cancellation'],
+  'Privacy & access': ['privacy', 'photos'],
+  'Booking reassurance': ['promise', 'response'],
 } as const;
 
 const listings = {
@@ -28,16 +35,27 @@ const listings = {
 } as const;
 
 export function Camper({ ready, incentive, matchEnabled, setMatchEnabled, goToGate }: { ready: boolean; incentive: ListingIncentive; matchEnabled: boolean; setMatchEnabled: (value: boolean) => void; goToGate: () => void }) {
-  const [persona, setPersona] = useState<keyof typeof personas>('First-time camper');
+  const [experience, setExperience] = useState<keyof typeof experienceLevels>('First-time camper');
+  const [priority, setPriority] = useState<keyof typeof tripPriorities>('No priority');
   const [selected, setSelected] = useState<keyof typeof listings>('new');
   const listing = listings[selected];
   const offer = incentiveOptions.find(({ name }) => name === incentive);
-  const activePersona = personas[persona];
+  const signalOrder = [...new Set([...tripPriorities[priority], ...experienceLevels[experience]])];
   return (
     <div className="space-y-5">
-      <section className="surface persona-card" aria-labelledby="persona-title">
-        <div><p className="eyebrow listing-kicker">PERSONA LENS</p><h2 id="persona-title">Who’s looking for a stay?</h2><p className="muted mt-1 text-sm" aria-live="polite">{activePersona.note}</p></div>
-        <div className="persona-options" role="group" aria-label="Camper persona">{(Object.keys(personas) as (keyof typeof personas)[]).map((name) => <Button variant="outline" key={name} onClick={() => setPersona(name)} aria-pressed={persona === name} className="persona-button">{name}</Button>)}</div>
+      <section className="surface p-4 sm:p-5" aria-labelledby="camper-lens-title">
+        <p className="eyebrow listing-kicker">CAMPER LENS</p>
+        <h2 id="camper-lens-title">What matters on this trip?</h2>
+        <p className="muted mt-1 text-sm">Experience sets the default order. A trip priority brings those details to the top, whether you’re new to camping or have been doing it for years.</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <fieldset className="min-w-0"><legend className="mb-2 text-sm font-extrabold">Camping experience</legend>
+            <div className="persona-options">{(Object.keys(experienceLevels) as (keyof typeof experienceLevels)[]).map(name => <Button variant="outline" key={name} onClick={() => setExperience(name)} aria-pressed={experience === name} className="persona-button whitespace-normal text-left">{name}</Button>)}</div>
+          </fieldset>
+          <fieldset className="min-w-0"><legend className="mb-2 text-sm font-extrabold">Trip priority</legend>
+            <div className="persona-options">{(Object.keys(tripPriorities) as (keyof typeof tripPriorities)[]).map(name => <Button variant="outline" key={name} onClick={() => setPriority(name)} aria-pressed={priority === name} className="persona-button whitespace-normal text-left">{name}</Button>)}</div>
+          </fieldset>
+        </div>
+        <p className="mt-4 rounded-xl bg-[var(--sage)] px-3 py-2 text-sm" aria-live="polite"><strong>Shown first on Fern Hollow’s listing:</strong> {signals[signalOrder[0]].title}. <span className="muted">This changes what’s shown first, not who gets a match alert. Set must-haves separately below.</span></p>
       </section>
       <MatchPreview ready={ready} enabled={matchEnabled} setEnabled={setMatchEnabled} />
       <div className="camper-grid">
@@ -48,7 +66,7 @@ export function Camper({ ready, incentive, matchEnabled, setMatchEnabled, goToGa
         <article className="surface overflow-hidden" aria-labelledby="camper-listing-title">
           <div className={`photo ${listing.photo} detail-photo`}><img {...campPhotos[listing.photo]} loading="lazy" decoding="async" /><span className="photo-tag">FICTIONAL LISTING</span></div>
           <div className="detail-body" aria-live="polite"><p className="eyebrow listing-kicker">LISTING DETAIL</p><h2 id="camper-listing-title" className="detail-title">{listing.title}</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> {listing.location} · Hosted by {listing.host}</p><p className="mt-3 text-sm leading-relaxed">{listing.description}</p>
-          {selected === 'new' ? <><section className="mt-4" aria-labelledby="amenities-title"><h3 id="amenities-title" className="text-base font-extrabold">Amenities at a glance</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{Object.values(fernHollowAmenities).map(({ label, detail }) => <li key={label} className="min-w-0 rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><p className="font-bold">{label}</p><p className="muted mt-0.5 text-xs">{label === fernHollowAmenities.toilet.label ? 'Best for self-contained campers.' : detail}</p></li>)}</ul><p className="muted mt-2 text-xs">All-in trip price: Not provided.</p></section><section className="trust-panel" aria-labelledby="trust-title"><div className="flex items-center gap-2"><ShieldCheck size={19} aria-hidden="true"/><h3 id="trust-title">{ready ? 'What the listing discloses' : 'Trust panel preview'}</h3></div><p className="muted mb-2 mt-1 text-sm">{ready ? 'No reviews yet. These details show what the listing discloses and which readiness checks the prototype models. They don’t guarantee the stay.' : 'The listing hasn’t passed the readiness gate. These details are for preview only.'}</p><ol>{activePersona.order.map((key) => { const { icon: Icon, title, detail } = signals[key]; return <li key={key}><Icon size={17} aria-hidden="true"/><div><p className="font-bold">{title}</p><p className="muted text-sm">{detail}</p></div></li>; })}</ol></section>
+          {selected === 'new' ? <><section className="mt-4" aria-labelledby="amenities-title"><h3 id="amenities-title" className="text-base font-extrabold">Amenities at a glance</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{Object.values(fernHollowAmenities).map(({ label, detail }) => <li key={label} className="min-w-0 rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><p className="font-bold">{label}</p><p className="muted mt-0.5 text-xs">{label === fernHollowAmenities.toilet.label ? 'Best for self-contained campers.' : detail}</p></li>)}</ul><p className="muted mt-2 text-xs">All-in trip price: Not provided.</p></section><section className="trust-panel" aria-labelledby="trust-title"><div className="flex items-center gap-2"><ShieldCheck size={19} aria-hidden="true"/><h3 id="trust-title">{ready ? 'What the listing discloses' : 'Trust panel preview'}</h3></div><p className="muted mb-2 mt-1 text-sm">{ready ? 'No reviews yet. These details show what the listing discloses and which readiness checks the prototype models. They don’t guarantee the stay.' : 'The listing hasn’t passed the readiness gate. These details are for preview only.'}</p><ol>{signalOrder.map((key) => { const { icon: Icon, title, detail } = signals[key]; return <li key={key}><Icon size={17} aria-hidden="true"/><div><p className="font-bold">{title}</p><p className="muted text-sm">{detail}</p></div></li>; })}</ol></section>
           {ready && offer && <div className="credit-banner"><span className="coach-icon"><Gift size={19} aria-hidden="true" /></span><div><h3>{offer.camperTitle}</h3><p className="text-sm">{offer.camperDescription}</p></div></div>}</> : <div className="trust-panel"><div className="flex items-center gap-2"><Check size={18} aria-hidden="true"/><h3>Established listing</h3></div><p className="muted mt-2 text-sm">An established listing can build confidence through past guest reviews. Campers can respond with {reviewChoices.map(({ label }) => label).join(', ')}. Response breakdown: Not provided. This listing isn’t part of the new-listing incentive.</p></div>}
           </div>
         </article>

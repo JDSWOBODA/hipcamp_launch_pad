@@ -88,7 +88,8 @@ export function DecisionStop({ scenario, patch }: StopProps) {
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className={panel} aria-labelledby="onsite-holdout-title">
         <h2 id="onsite-holdout-title" className="text-2xl font-extrabold">Randomize gate-passing listings only</h2>
-        <p className="muted mt-2 text-base"><strong>Holdout group:</strong> keeps today’s experience, without the added match alert. <strong>Test group:</strong> adds the match in existing alerts when the listing fits. The no-alert holdout shows what the match adds. No subsidy in either group.</p>
+        <p className="muted mt-2 text-base"><strong>Holdout group:</strong> keeps today’s experience, without the added match alert.</p>
+        <p className="muted mt-2 text-base"><strong>Test group:</strong> adds the match in existing alerts when the listing fits. The no-alert holdout shows what the match adds. No subsidy in either group.</p>
         <h3 className="mt-3 text-lg font-extrabold">How we’ll decide</h3>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">{outcomes.map(([title, detail]) => <li key={title} className="rounded-xl border border-[var(--line)] px-3 py-2"><h4 className="text-base font-extrabold">{title}</h4><p className="muted mt-0.5 text-base leading-snug">{detail}</p></li>)}</ul>
       </section>

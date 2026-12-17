@@ -133,7 +133,7 @@ export default function Index() {
             <img className="north-photo" src={`${import.meta.env.BASE_URL}assets/pinewater-lakeshore.png`} alt="" decoding="async" fetchPriority="high" />
             <div className="north-caption">
               <p className="eyebrow flex items-center gap-2"><Compass size={17} aria-hidden="true" /> THE NORTH STAR</p>
-              <p className="north-title">The first completed, reviewed stay</p>
+              <p className="north-title">The first completed reviewed stay</p>
               <div className="north-flow"><span>First booking</span><ArrowRight size={13} aria-hidden="true"/><span>Completed stay</span><ArrowRight size={13} aria-hidden="true"/><span>Honest review</span></div>
             </div>
           </aside>

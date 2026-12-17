@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Eye, FlaskConical, Info, RotateCcw, ShieldCheck, TentTree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HostStop, CamperStop, DecisionStop } from './OnsiteStops';
@@ -10,7 +11,7 @@ const stops = [
   { label: 'Decision', title: 'Test plan', icon: FlaskConical },
 ] as const;
 
-export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; openFullPrototype: () => void }) {
+export function VirtualOnsite() {
   const [scenario, update] = useState(readOnsiteScenario);
   const heading = useRef<HTMLHeadingElement>(null);
   const tradeoffs = useRef<HTMLDetailsElement>(null);
@@ -36,15 +37,13 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
 
   useEffect(() => { saveOnsiteScenario(scenario); }, [scenario]);
   useEffect(() => {
-    if (!active) return;
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [active, step]);
+  }, [step]);
   useEffect(() => {
-    if (active && step === 2 && decisionShown) decisionAsk.current?.scrollIntoView({ block: 'nearest' });
-  }, [active, step, decisionShown]);
+    if (step === 2 && decisionShown) decisionAsk.current?.scrollIntoView({ block: 'nearest' });
+  }, [step, decisionShown]);
   useEffect(() => {
-    if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
@@ -53,7 +52,7 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, next, back, reset]);
+  }, [next, back, reset]);
 
   return (
     <div className="launch onsite min-h-screen">
@@ -64,7 +63,7 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
               <span className="brand-mark"><TentTree size={23} strokeWidth={1.8} aria-hidden="true" /></span>
               <span><span className="block text-[23px] font-extrabold leading-none tracking-tight">Hipcamp Launch Pad Beta</span><span className="brand-caption">MARKETPLACE LAB</span></span>
             </div>
-            <Button variant="outline" className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" onClick={openFullPrototype}>Full prototype <ArrowRight aria-hidden="true" /></Button>
+            <Button asChild variant="outline" className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link to="/full-prototype">Full prototype <ArrowRight aria-hidden="true" /></Link></Button>
           </div>
         </header>
         <div className="disclaimer"><Info size={15} aria-hidden="true" /> Concept prototype for a product exercise. Not Hipcamp data.</div>

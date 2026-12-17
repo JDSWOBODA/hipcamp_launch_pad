@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, ChartNoAxesCombined, Compass, Eye, FlaskConical, Info, ShieldCheck, Sparkles, TentTree } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Gate, gateChecks } from '@/components/launch-pad/Gate';
@@ -6,7 +7,6 @@ import { Camper } from '@/components/launch-pad/Camper';
 import { Cohort } from '@/components/launch-pad/Cohort';
 import { TestPlan } from '@/components/launch-pad/TestPlan';
 import { GuidedDemo } from '@/components/launch-pad/GuidedDemo';
-import { VirtualOnsite } from '@/components/launch-pad/VirtualOnsite';
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from '@/components/launch-pad/incentives';
 
@@ -25,19 +25,8 @@ const defaultReadiness = {
 };
 
 export default function Index() {
-  const [onsite, setOnsite] = useState(true);
-  const [openedFullPrototype, setOpenedFullPrototype] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
-  return <>
-    <div hidden={!onsite}><VirtualOnsite active={onsite} openFullPrototype={() => { setOpenedFullPrototype(true); setOnsite(false); }} /></div>
-    {openedFullPrototype && <div hidden={onsite}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
-      <FullPrototype openOnsite={() => setOnsite(true)} />
-    </div>}
-  </>;
-}
-
-function FullPrototype({ openOnsite }: { openOnsite: () => void }) {
   const gateTab = useRef<HTMLButtonElement>(null);
   const camperTab = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<keyof typeof sections>('gate');
@@ -109,6 +98,7 @@ function FullPrototype({ openOnsite }: { openOnsite: () => void }) {
 
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(value as keyof typeof sections)} className="launch min-h-screen">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
       <div className="site-top">
         <header className="site-header">
           <div className="lp-wrap header-inner">
@@ -122,7 +112,7 @@ function FullPrototype({ openOnsite }: { openOnsite: () => void }) {
               <TabsTrigger value="cohort"><ChartNoAxesCombined size={16} aria-hidden="true" /><span>Cohort & levers</span></TabsTrigger>
               <TabsTrigger value="test"><FlaskConical size={16} aria-hidden="true" /><span>Test plan</span></TabsTrigger>
             </TabsList>
-            <Button variant="outline" className="self-start rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white lg:self-center" onClick={openOnsite}>Virtual onsite</Button>
+            <Button asChild variant="outline" className="self-start rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white lg:self-center"><Link to="/virtual-onsite">Virtual onsite</Link></Button>
           </div>
         </header>
         <div className="disclaimer"><Info size={15} aria-hidden="true" /> Concept prototype for a product exercise. Not Hipcamp data.</div>

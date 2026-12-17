@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import { ChartNoAxesCombined, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { incentiveOptions } from './incentives';
-import { MarketFunnel, marketScenarios } from './MarketFunnel';
+import { MarketFunnel, type marketScenarios } from './MarketFunnel';
+import { defaultIncentive, monthOneBooked, monthOneUnbooked, monthThreeBooked, monthSixUnbooked } from './assumptions';
+import { KeyAssumptions } from './KeyAssumptions';
+import { useScenarioDraft } from './useScenarioDraft';
 
-const brief = { first: 39, third: 54, sixth: 62, unbooked: 38 };
-const incentiveTypes = ['None', ...incentiveOptions.map(({ name }) => name)] as const;
-const defaultAssumptions = { incentive: 'None' as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25' };
+const brief = { first: monthOneBooked, third: monthThreeBooked, sixth: 100 - monthSixUnbooked, unbooked: monthSixUnbooked };
+const incentiveTypes = [defaultIncentive, ...incentiveOptions.map(({ name }) => name)] as const;
+const defaultAssumptions = { incentive: defaultIncentive as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25' };
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
@@ -24,7 +27,7 @@ function BriefChart() {
         <figure className="cohort-figure">
           <svg viewBox="0 0 520 200" role="img" aria-labelledby="chart-title chart-desc">
             <title id="chart-title">Cumulative first bookings, from the brief</title>
-            <desc id="chart-desc">39% in month 1, 54% by month 3, 62% by month 6.</desc>
+            <desc id="chart-desc">{brief.first}% in month 1, {brief.third}% by month 3, {brief.sixth}% by month 6.</desc>
             <line x1="45" x2="475" y1="168" y2="168" className="chart-axis" />
             <polyline points={points.map(({ x, y }) => `${x},${y}`).join(' ')} className="chart-line" />
             {points.map(({ month, x, y, share }) => <g key={month}><line x1={x} x2={x} y1={y} y2="168" className="chart-guide" /><circle cx={x} cy={y} r="6" className="chart-point" /><text x={x} y={y - 15} className="chart-value">{share}%</text><text x={x} y="192" className="chart-month">Month {month}</text></g>)}
@@ -34,7 +37,7 @@ function BriefChart() {
         <div className="chart-callout"><p className="eyebrow">FROM THE BRIEF</p><p className="callout-number">{brief.unbooked}%</p><p className="text-sm font-extrabold">No booking after six months</p><p className="muted mt-1 text-sm">This is the unbooked share at month six, not a point on the curve.</p></div>
       </div>
       <div className="derived-grid">{[
-        [`100% − ${brief.first}% = ${100 - brief.first}%`, 'Still unbooked at 30 days'],
+        [`100% − ${brief.first}% = ${monthOneUnbooked}%`, 'Still unbooked at 30 days'],
         [`${brief.third}% − ${brief.first}% = ${brief.third - brief.first} points`, 'Gained in months 2–3'],
         [`${brief.sixth}% − ${brief.third}% = ${brief.sixth - brief.third} points`, 'Gained in months 4–6'],
       ].map(([formula, label]) => <div key={label}><code>{formula}</code><p>{label}</p></div>)}</div>
@@ -43,12 +46,15 @@ function BriefChart() {
   );
 }
 
-function Calculator({ scenario }: { scenario: typeof marketScenarios[number] }) {
+type MarketScenario = typeof marketScenarios[number];
+
+export function Calculator({ scenario, editor = false }: { scenario: MarketScenario; editor?: boolean }) {
+  const titleId = useId();
   const bookingBaseline = scenario.booked / scenario.eligible * 100;
   const baselineLabel = number.format(bookingBaseline);
   const maxLift = 100 - bookingBaseline;
   const defaults = { ...defaultAssumptions, cohort: String(scenario.eligible) };
-  const [inputs, setInputs] = useState(defaults);
+  const [inputs, setInputs] = useScenarioDraft(`calculator:${scenario.id}`, defaults);
   const noIncentive = inputs.incentive === 'None';
   const cohort = Number(inputs.cohort);
   const cost = noIncentive ? 0 : Number(inputs.cost);
@@ -75,10 +81,10 @@ function Calculator({ scenario }: { scenario: typeof marketScenarios[number] }) 
     nights: inputs.nights !== '' && !nightsValid, movedShare: inputs.movedShare !== '' && !movedShareValid,
   };
   return (
-    <section className="surface cohort-card" aria-labelledby="calc-title">
-      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS & NIGHTS OUTSIDE</p><h2 id="calc-title">What you’d need to believe</h2><p className="muted mt-1 text-sm">My understanding is that the company goal is to double nights outside. The calculator models the selected scenario, not measured Hipcamp results, and is independent of the listing’s offer selection.</p></div></div><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div>
-      <div className="gate-note"><div><p className="font-extrabold">{scenario.name} · {baselineLabel}% illustrative 30-day booking baseline</p><p className="muted mt-0.5 text-xs">{cohortValid ? `A 1-point lift projects ${number.format(cohort / 100)} additional first bookings at this cohort size.` : 'Enter a cohort size to estimate bookings per point of lift.'} Editing cohort size here does not change the funnel above.</p></div></div>
-      <div className="calc-layout">
+    <section className="surface cohort-card" aria-labelledby={titleId}>
+      <div className="calc-head"><div className="flex gap-3"><span className="section-icon"><SlidersHorizontal size={21} aria-hidden="true" /></span><div><p className="eyebrow listing-kicker">INCENTIVE ECONOMICS & NIGHTS OUTSIDE</p><h2 id={titleId}>{editor ? `${scenario.name} calculator inputs` : 'What you’d need to believe'}</h2>{!editor && <p className="muted mt-1 text-sm">My understanding is that the company goal is to double nights outside. The calculator models the selected scenario, not measured Hipcamp results, and is independent of the listing’s offer selection.</p>}</div></div><div className="flex flex-wrap gap-2"><Button variant="outline" className="lp-button secondary shrink-0" onClick={() => setInputs(defaults)}><RotateCcw size={15} aria-hidden="true" /> Reset</Button>{!editor && <KeyAssumptions />}</div></div>
+      {!editor && <div className="gate-note"><div><p className="font-extrabold">{scenario.name} · {baselineLabel}% illustrative 30-day booking baseline</p><p className="muted mt-0.5 text-xs">{cohortValid ? `A 1-point lift projects ${number.format(cohort / 100)} additional first bookings at this cohort size.` : 'Enter a cohort size to estimate bookings per point of lift.'} Editing cohort size here does not change the funnel above.</p></div></div>}
+      <div className={editor ? 'mt-3' : 'calc-layout'}>
         <div className="calc-fields">
           <label className="type-field">Incentive type<span className="assumption">Fictional (edit me)</span><select className="lp-input" value={inputs.incentive} onChange={(e) => setInputs({ ...inputs, incentive: e.target.value as typeof defaults.incentive })}>{incentiveTypes.map((name) => <option key={name} value={name}>{name === 'None' ? 'No incentive' : name}</option>)}</select></label>
           {([
@@ -88,22 +94,21 @@ function Calculator({ scenario }: { scenario: typeof marketScenarios[number] }) 
             { key: 'value', label: 'Value per first booking ($)', min: 0, step: 'any', error: 'Enter a nonnegative value.' },
             { key: 'nights', label: 'Average nights per stay', min: 1, step: 'any', error: 'Enter at least one night.' },
             { key: 'movedShare', label: 'Added bookings moved from other listings (%)', min: 0, step: 'any', error: 'Enter a share from 0% to 100%.' },
-          ] as const).map(({ key, label, min, step, error }) => <label key={key}>{label}<span className="assumption">Fictional (edit me)</span><Input className="lp-input" type="number" min={min} max={key === 'lift' ? maxLift : key === 'movedShare' ? 100 : undefined} step={step} disabled={key === 'cost' && noIncentive} value={key === 'cost' && noIncentive ? '0' : inputs[key]} onChange={(e) => setInputs({ ...inputs, [key]: e.target.value })} aria-invalid={fieldErrors[key] || undefined} aria-describedby={fieldErrors[key] ? `${key}-error` : undefined} />{fieldErrors[key] && <span id={`${key}-error`} className="field-error">{error}</span>}</label>)}
+          ] as const).map(({ key, label, min, step, error }) => <label key={key}>{label}<span className="assumption">Fictional (edit me)</span><Input className="lp-input" type="number" min={min} max={key === 'lift' ? maxLift : key === 'movedShare' ? 100 : undefined} step={step} disabled={key === 'cost' && noIncentive} value={key === 'cost' && noIncentive ? '0' : inputs[key]} onChange={(e) => setInputs({ ...inputs, [key]: e.target.value })} aria-invalid={fieldErrors[key] || undefined} aria-describedby={fieldErrors[key] ? `${titleId}-${key}-error` : undefined} />{fieldErrors[key] && <span id={`${titleId}-${key}-error`} className="field-error">{error}</span>}</label>)}
         </div>
-        <div className="model-results" aria-live="polite"><p className="eyebrow mb-2">SCENARIO OUTPUTS · DERIVED</p><dl>
+        {!editor && <div className="model-results" aria-live="polite"><p className="eyebrow mb-2">SCENARIO OUTPUTS · DERIVED</p><dl>
           <div><dt>Incremental first bookings</dt><dd>{incremental === null ? 'Not provided' : number.format(incremental)}</dd></div>
           <div><dt>Net nights added (projected)</dt><dd>{netNights === null ? 'Not provided' : number.format(netNights)}</dd></div>
           <div><dt>Total incentive cost</dt><dd>{totalCost === null ? 'Not provided' : currency.format(totalCost)}</dd></div>
           <div><dt>Cost per incremental first booking</dt><dd>{perIncremental === null ? incremental === 0 ? 'No incremental bookings' : 'Not provided' : currency.format(perIncremental)}</dd></div>
           <div><dt>Break-even lift</dt><dd>{breakEvenLabel}</dd></div>
-        </dl><p className="muted mt-2 text-xs">Net nights = incremental bookings × (1 − share moved) × average nights per stay. Assumes the net added bookings become stays.</p></div>
+        </dl><p className="muted mt-2 text-xs">Net nights = incremental bookings × (1 − share moved) × average nights per stay. Assumes the net added bookings become stays.</p></div>}
       </div>
-      <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking, including bookings that would have happened anyway. This is not a change to the completed-stay and honest-review rule for the founding-guest credit.</p><ul><li>Additional bookings = gate-passing listings × lift as a rate.</li><li>Total cost = gate-passing listings × (scenario booking baseline + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = baseline in percentage points × cost ÷ (value − cost). With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {number.format(maxLift)} points (100% − {baselineLabel}%).</li></ul></details>
+      {!editor && <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking, including bookings that would have happened anyway. This is not a change to the completed-stay and honest-review rule for the founding-guest credit.</p><ul><li>Additional bookings = gate-passing listings × lift as a rate.</li><li>Total cost = gate-passing listings × (scenario booking baseline + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = baseline in percentage points × cost ÷ (value − cost). With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {number.format(maxLift)} points (100% − {baselineLabel}%).</li></ul></details>}
     </section>
   );
 }
 
-export function Cohort() {
-  const [scenario, setScenario] = useState<typeof marketScenarios[number]>(marketScenarios[0]);
-  return <div className="space-y-5"><BriefChart /><MarketFunnel scenario={scenario} select={setScenario} /><Calculator key={scenario.id} scenario={scenario} /></div>;
+export function Cohort({ scenario, select }: { scenario: MarketScenario; select: (scenario: MarketScenario) => void }) {
+  return <div className="space-y-5"><BriefChart /><MarketFunnel scenario={scenario} select={select} /><Calculator scenario={scenario} /></div>;
 }

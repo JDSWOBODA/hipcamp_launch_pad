@@ -25,7 +25,7 @@ export function MarketFunnel({ scenario, select }: { scenario: MarketScenario; s
       <fieldset className="my-4" aria-describedby="market-source-note">
         <legend className="mb-2 text-sm font-extrabold">Market scenario</legend>
         <div className="flex flex-wrap gap-2">{marketScenarios.map(option => <Button key={option.id} variant="outline" className="persona-button whitespace-normal" aria-pressed={scenario.id === option.id} onClick={() => select(option)}>{option.name} · {count.format(option.eligible)} listings</Button>)}</div>
-        <p id="market-source-note" className="muted mt-2 text-xs">Illustrative counts, not Hipcamp data. Switching scenarios resets the calculator to that scenario’s starting cohort and 30-day booking rate. Live source: not connected.</p>
+        <p id="market-source-note" className="muted mt-2 text-xs">Illustrative counts, not Hipcamp data. Switching scenarios restores any saved calculator inputs for that scenario. Live source: not connected.</p>
       </fieldset>
       <div aria-live="polite">
         <p className="text-sm font-extrabold">{scenario.name} scenario · {count.format(scenario.eligible)} gate-passing listings</p>

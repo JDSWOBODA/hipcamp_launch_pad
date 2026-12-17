@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import { AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pilotInputs, pilotScenarios, type PilotGroup } from './pilotScenarios';
 import { reviewChoices } from './reviewChoices';
+import { KeyAssumptions } from './KeyAssumptions';
+import { useScenarioDraft } from './useScenarioDraft';
 
 const metrics = [
   { id: 'reviews', title: 'First-stay recommendations', detail: 'Compare the Recommend share among reviewed first stays. Check the full response mix and review participation before interpreting a change.', threshold: '' },
@@ -18,6 +20,16 @@ const armIds = ['control', 'test'] as const;
 type ArmId = typeof armIds[number];
 type PilotDraft = Record<ArmId, PilotGroup>;
 type UpdateArm = (arm: ArmId, field: keyof PilotGroup, value: string) => void;
+type MetricId = typeof metrics[number]['id'];
+
+const initialSample = pilotScenarios.find(({ id }) => id === 'weak-conversion');
+const defaults = {
+  sampleId: initialSample?.id ?? '',
+  arms: { control: pilotInputs(initialSample?.control), test: pilotInputs(initialSample?.test) },
+  thresholds: Object.fromEntries(metrics.map(({ id, threshold }) => [id, threshold])) as Record<MetricId, string>,
+  displacement: '',
+  evidenceReviewed: false,
+};
 
 function readNumber(raw: string, min: number, max: number, whole = false) {
   if (raw === '') return null;
@@ -65,10 +77,11 @@ const funnelSteps = [
 ] as const;
 
 function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) {
+  const titleId = useId();
   const counts = { control: funnelCounts(arms.control), test: funnelCounts(arms.test) };
   return (
-    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby="pilot-funnel-title">
-      <h4 id="pilot-funnel-title" className="font-extrabold">Pilot funnel</h4>
+    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby={titleId}>
+      <h4 id={titleId} className="font-extrabold">Pilot funnel</h4>
       <p className="muted mt-1 text-sm">A listing view is a camper viewing the listing page online. Count each gate-passing listing once per outcome and use the same follow-up period for both groups. Rates use the gate-passing listing count.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {armIds.map(id => {
@@ -91,8 +104,8 @@ function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) 
   );
 }
 
-function Guardrail({ metric, arms, update, evidenceReviewed }: { metric: typeof metrics[number]; arms: PilotDraft; update: UpdateArm; evidenceReviewed: boolean }) {
-  const [threshold, setThreshold] = useState<string>(metric.threshold);
+function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThreshold }: { metric: typeof metrics[number]; arms: PilotDraft; update: UpdateArm; evidenceReviewed: boolean; threshold: string; setThreshold: (value: string) => void }) {
+  const titleId = useId();
   const isReview = metric.id === 'reviews';
   const results = armIds.map(id => {
     const arm = arms[id];
@@ -113,8 +126,8 @@ function Guardrail({ metric, arms, update, evidenceReviewed }: { metric: typeof 
   const status = insufficient ? 'Not enough evidence' : breach ? 'Stop and investigate' : 'Within tolerance';
 
   return (
-    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby={`guardrail-${metric.id}`}>
-      <h4 id={`guardrail-${metric.id}`} className="font-extrabold">{metric.title}</h4>
+    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby={titleId}>
+      <h4 id={titleId} className="font-extrabold">{metric.title}</h4>
       <p className="muted mt-1 text-sm">{metric.detail}</p>
       <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
         {armIds.map((id, index) => {
@@ -147,13 +160,14 @@ function Guardrail({ metric, arms, update, evidenceReviewed }: { metric: typeof 
 }
 
 function ScaleChecks({ arms, displacement, setDisplacement }: { arms: PilotDraft; displacement: string; setDisplacement: (value: string) => void }) {
+  const titleId = useId();
   const control = funnelCounts(arms.control);
   const test = funnelCounts(arms.test);
   const completedLift = delta(rate(control.completed, control.eligible), rate(test.completed, test.eligible));
   const displacedShare = readNumber(displacement, 0, 100);
   return (
-    <aside className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 sm:p-4" aria-labelledby="scale-checks-title">
-      <h4 id="scale-checks-title" className="font-extrabold">Before scaling: completion and displacement</h4>
+    <aside className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 sm:p-4" aria-labelledby={titleId}>
+      <h4 id={titleId} className="font-extrabold">Before scaling: completion and displacement</h4>
       <p className="muted mt-1 text-sm">Estimate what share of the apparent booking gain came from other listings or later dates. The presets don’t assume a value for displacement.</p>
       <div className="mt-3 max-w-xs"><ScenarioInput label="Estimated share of gain displaced (%)" max={100} value={displacement} update={setDisplacement} /></div>
       <p className="mt-2 text-sm" aria-live="polite"><strong>Completed first-stay difference:</strong> {differenceLabel(completedLift)}{completedLift !== null && completedLift <= 0 && ' · No observed improvement'}{displacedShare !== null && displacedShare > 100 / 2 && <span className="mt-1 block font-bold text-[var(--warn)]">Most of the apparent booking gain is estimated to be displaced.</span>}</p>
@@ -161,25 +175,40 @@ function ScaleChecks({ arms, displacement, setDisplacement }: { arms: PilotDraft
   );
 }
 
-export function GuardrailScenario() {
-  const [evidenceReviewed, setEvidenceReviewed] = useState(false);
-  const [sampleId, setSampleId] = useState('');
-  const [arms, setArms] = useState<PilotDraft>(() => ({ control: pilotInputs(), test: pilotInputs() }));
-  const [displacement, setDisplacement] = useState('');
+export function GuardrailScenario({ editor = false }: { editor?: boolean }) {
+  const [{ evidenceReviewed, sampleId, arms, displacement, thresholds }, setDraft] = useScenarioDraft('guardrails', defaults);
   const sample = pilotScenarios.find(scenario => scenario.id === sampleId);
 
   function loadSample(id: string) {
     const selected = pilotScenarios.find(scenario => scenario.id === id);
-    setSampleId(id);
-    setArms({ control: pilotInputs(selected?.control), test: pilotInputs(selected?.test) });
-    setDisplacement('');
-    setEvidenceReviewed(false);
+    setDraft(current => ({
+      ...current, sampleId: id, arms: { control: pilotInputs(selected?.control), test: pilotInputs(selected?.test) },
+      displacement: '', evidenceReviewed: false,
+    }));
   }
 
   const updateArm: UpdateArm = (arm, field, value) => {
-    setArms(current => ({ ...current, [arm]: { ...current[arm], [field]: value } }));
-    setEvidenceReviewed(false);
+    setDraft(current => ({ ...current, evidenceReviewed: false, arms: { ...current.arms, [arm]: { ...current.arms[arm], [field]: value } } }));
   };
+
+  const fields = <>
+    <p className="muted my-3 text-sm">Enter hypothetical results, not Hipcamp data. The prefilled thresholds are proposed pilot tolerances, not benchmarks. This comparison does not test statistical significance.</p>
+    <div className="mb-3 rounded-xl border border-[var(--line)] p-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="block min-w-0 flex-1 basis-52 text-sm font-extrabold">Load sample scenario<select className="lp-input mt-1" value={sampleId} onChange={event => loadSample(event.target.value)}><option value="">Manual entry</option>{pilotScenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label>
+        <Button variant="outline" className="lp-button secondary" onClick={() => loadSample('')}>Clear sample</Button>
+      </div>
+      <p className="muted mt-2 text-sm" aria-live="polite">{sample ? <><strong>Fictional sample · Assumption (edit me).</strong> Preset takeaway: {sample.takeaway}</> : 'Presets replace the hypothetical counts, not the actual baseline or your stop thresholds.'}</p>
+    </div>
+    <div className="space-y-3">
+      <PilotFunnel arms={arms} update={updateArm} />
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-[var(--sage)] p-3 text-sm"><input type="checkbox" checked={evidenceReviewed} onChange={event => setDraft({ evidenceReviewed: event.target.checked, sampleId, arms, displacement, thresholds })} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /><span><strong>Evidence reviewed for this scenario</strong><span className="muted block">Confirm both groups have enough observations and follow-up time, and review case severity before interpreting the comparison.</span></span></label>
+      {metrics.map(metric => <Guardrail key={metric.id} metric={metric} arms={arms} update={updateArm} evidenceReviewed={evidenceReviewed} threshold={thresholds[metric.id]} setThreshold={value => setDraft(current => ({ ...current, thresholds: { ...current.thresholds, [metric.id]: value } }))} />)}
+      <ScaleChecks arms={arms} displacement={displacement} setDisplacement={value => setDraft(current => ({ ...current, displacement: value }))} />
+    </div>
+  </>;
+
+  if (editor) return <section className="surface cohort-card"><h2>Try a scenario</h2>{fields}</section>;
 
   return (
     <div className="mt-4 border-t border-[var(--line)] pt-4">
@@ -188,20 +217,8 @@ export function GuardrailScenario() {
       <div className="preview-note"><AlertTriangle size={17} className="shrink-0" aria-hidden="true" /><p className="text-sm"><strong>Safety override:</strong> Pause and investigate a credible serious safety incident linked to the pilot without waiting for a rate threshold.</p></div>
       <details className="mt-3 rounded-xl border border-[var(--line)] p-3 sm:p-4">
         <summary className="cursor-pointer font-extrabold text-[var(--green)]">Try a scenario</summary>
-        <p className="muted my-3 text-sm">Enter hypothetical results, not Hipcamp data. The prefilled thresholds are proposed pilot tolerances, not benchmarks. This comparison does not test statistical significance.</p>
-        <div className="mb-3 rounded-xl border border-[var(--line)] p-3">
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="block min-w-0 flex-1 basis-52 text-sm font-extrabold">Load sample scenario<select className="lp-input mt-1" value={sampleId} onChange={event => loadSample(event.target.value)}><option value="">Manual entry</option>{pilotScenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label>
-            <Button variant="outline" className="lp-button secondary" onClick={() => loadSample('')}>Clear sample</Button>
-          </div>
-          <p className="muted mt-2 text-sm" aria-live="polite">{sample ? <><strong>Fictional sample · Assumption (edit me).</strong> Preset takeaway: {sample.takeaway}</> : 'Presets replace the hypothetical counts, not the actual baseline or your stop thresholds.'}</p>
-        </div>
-        <div className="space-y-3">
-          <PilotFunnel arms={arms} update={updateArm} />
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-[var(--sage)] p-3 text-sm"><input type="checkbox" checked={evidenceReviewed} onChange={event => setEvidenceReviewed(event.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /><span><strong>Evidence reviewed for this scenario</strong><span className="muted block">Confirm both groups have enough observations and follow-up time, and review case severity before interpreting the comparison.</span></span></label>
-          {metrics.map(metric => <Guardrail key={metric.id} metric={metric} arms={arms} update={updateArm} evidenceReviewed={evidenceReviewed} />)}
-          <ScaleChecks arms={arms} displacement={displacement} setDisplacement={setDisplacement} />
-        </div>
+        <div className="mt-3 flex justify-end"><KeyAssumptions /></div>
+        {fields}
       </details>
     </div>
   );

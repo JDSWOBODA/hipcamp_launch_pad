@@ -4,7 +4,11 @@ import { ArrowRight, ChartNoAxesCombined, Compass, Eye, FlaskConical, Info, Shie
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Gate, gateChecks } from '@/components/launch-pad/Gate';
 import { Camper } from '@/components/launch-pad/Camper';
-import { Cohort } from '@/components/launch-pad/Cohort';
+import { Calculator, Cohort } from '@/components/launch-pad/Cohort';
+import { marketScenarios } from '@/components/launch-pad/MarketFunnel';
+import { AssumptionsEditors } from '@/components/launch-pad/KeyAssumptions';
+import { GuardrailScenario } from '@/components/launch-pad/GuardrailScenario';
+import { TestSize } from '@/components/launch-pad/TestSize';
 import { TestPlan } from '@/components/launch-pad/TestPlan';
 import { GuidedDemo } from '@/components/launch-pad/GuidedDemo';
 import { Button } from '@/components/ui/button';
@@ -33,6 +37,7 @@ export default function Index() {
   const [demoStep, setDemoStep] = useState(0);
   const [demoComplete, setDemoComplete] = useState(false);
   const [matchEnabled, setMatchEnabled] = useState(false);
+  const [marketScenario, setMarketScenario] = useState<typeof marketScenarios[number]>(marketScenarios[0]);
   const [draft, setDraft] = useState((): typeof defaultReadiness => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(readinessKey) ?? 'null');
@@ -136,8 +141,10 @@ export default function Index() {
         <GuidedDemo step={demoStep} ready={ready} complete={demoComplete} next={advanceDemo} restart={restartDemo} />
         <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} incentive={incentive} selectIncentive={(nextIncentive) => setDraft(current => ({ ...current, incentive: nextIncentive }))} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} incentive={ready ? incentive : 'None'} matchEnabled={matchEnabled} setMatchEnabled={setMatchEnabled} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
-        <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort /></TabsContent>
-        <TabsContent value="test" forceMount hidden={tab !== 'test'} className="lp-panel"><TestPlan /></TabsContent>
+        <AssumptionsEditors.Provider value={<><Calculator editor scenario={marketScenario} /><TestSize editor /><GuardrailScenario editor /></>}>
+          <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort scenario={marketScenario} select={setMarketScenario} /></TabsContent>
+          <TabsContent value="test" forceMount hidden={tab !== 'test'} className="lp-panel"><TestPlan /></TabsContent>
+        </AssumptionsEditors.Provider>
         <footer className="lp-footer"><span className="flex items-center gap-2"><TentTree size={15} aria-hidden="true"/> Hipcamp Launch Pad Beta · Product exercise</span><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden="true" /> Fictional listings · AI-generated imagery</span></footer>
       </main>
     </Tabs>

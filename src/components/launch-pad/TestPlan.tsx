@@ -2,7 +2,7 @@ import { FlaskConical, ShieldCheck } from 'lucide-react';
 import { GuardrailScenario } from './GuardrailScenario';
 import { TestSize } from './TestSize';
 
-const assumptions = [
+const assumptionsToConfirm = [
   'How search treats new listings today',
   'How often existing follow-up emails can surface listings with no interactions yet',
   'What the existing listing shield means and how widely first-guest recognition appears',
@@ -40,7 +40,7 @@ export function TestPlan() {
         <section className="surface cohort-card" aria-labelledby="assumptions-title">
           <h2 id="assumptions-title">Assumptions to confirm with Hipcamp</h2>
           <ul role="list" className="mt-3 space-y-2 text-sm font-bold">
-            {assumptions.map(item => <li className="border-t border-[var(--line)] pt-2" key={item}>{item}</li>)}
+            {assumptionsToConfirm.map(item => <li className="border-t border-[var(--line)] pt-2" key={item}>{item}</li>)}
           </ul>
         </section>
         <section className="surface cohort-card" aria-labelledby="data-requests-title">

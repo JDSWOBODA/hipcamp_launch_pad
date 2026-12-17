@@ -79,13 +79,17 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
         </div>
         {step === 0 && <HostStop scenario={scenario} ready={ready} patch={patch} />}
         {step === 1 && <CamperStop scenario={scenario} patch={patch} />}
-        {step === 2 && <DecisionStop />}
+        {step === 2 && <DecisionStop scenario={scenario} patch={patch} />}
         <details ref={tradeoffs} className="surface mt-3 px-4 py-3 sm:px-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-extrabold marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">Tradeoffs <ChevronDown size={19} aria-hidden="true" /></summary>
           <div className="mt-3 grid gap-4 border-t border-[var(--line)] pt-3 text-base md:grid-cols-3">
             <div><h2 className="font-extrabold">What this gives up</h2><p className="muted mt-1">Some listings wait. Ranking is the bigger lever, and we aren’t pulling it first. We give up some reach.</p></div>
             <div><h2 className="font-extrabold">Risks to campers</h2><p className="muted mt-1">A listing that isn’t truly ready; wrong-fit campers; cancellations and no-shows.</p></div>
             <div><h2 className="font-extrabold">What we’re not doing</h2><p className="muted mt-1">No blanket boost, sitewide discount, sponsorship rollout, or rewards tied to positive reviews. Incentives are <strong>first to cut</strong>.</p></div>
+          </div>
+          <div className="mt-3 space-y-2 border-t border-[var(--line)] pt-3 text-base">
+            <p><strong>AI risk:</strong> A wrong pricing or safety tip can mislead a host and hurt campers. A person reviews the first batch, and sensitive questions go to a person.</p>
+            <p><strong>Automation:</strong> Start with simple rules plus AI-drafted tips that a person reviews. Automate only what proves useful.</p>
           </div>
           <p className="mt-3 rounded-xl bg-[var(--sage)] px-3 py-2 text-base">A founding-guest credit, if ever used, rewards a completed stay and an honest review, never a positive one.</p>
         </details>

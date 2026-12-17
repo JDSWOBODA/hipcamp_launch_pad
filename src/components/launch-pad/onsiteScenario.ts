@@ -12,6 +12,9 @@ export const initialScenario = {
   photosFixed: false,
   pricingFixed: false,
   coachingCost: '',
+  coachAnswerShown: false,
+  comparableRange: { low: '', high: '' },
+  coachingQuality: { changedOrRejected: '', accepted: '' },
   matchEnabled: false,
   thresholds: { rating: '', cancellations: '', refunds: '', contacts: '' },
   decisionShown: false,
@@ -26,10 +29,16 @@ export function readOnsiteScenario(): OnsiteScenario {
     const photosFixed = saved.photosFixed === true;
     const pricingFixed = saved.pricingFixed === true;
     const step = photosFixed && pricingFixed && (saved.step === 1 || saved.step === 2) ? saved.step : 0;
-    const placeholder = (value: unknown) => typeof value === 'string' && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 ? value : '';
+    const placeholder = (value: unknown, max = Infinity) => typeof value === 'string' && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= max ? value : '';
     return {
       step, photosFixed, pricingFixed,
       coachingCost: placeholder(saved.coachingCost),
+      coachAnswerShown: saved.coachAnswerShown === true,
+      comparableRange: { low: placeholder(saved.comparableRange?.low), high: placeholder(saved.comparableRange?.high) },
+      coachingQuality: {
+        changedOrRejected: placeholder(saved.coachingQuality?.changedOrRejected, 100),
+        accepted: placeholder(saved.coachingQuality?.accepted, 100),
+      },
       matchEnabled: photosFixed && pricingFixed && saved.matchEnabled === true,
       thresholds: {
         rating: placeholder(saved.thresholds?.rating),

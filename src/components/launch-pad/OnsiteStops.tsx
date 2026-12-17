@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { fernHollowAmenities } from './fernHollowAmenities';
+import { OnsiteCoach } from './OnsiteCoach';
 import { guardrails, type OnsiteScenario } from './onsiteScenario';
 
 type StopProps = { scenario: OnsiteScenario; patch: (changes: Partial<OnsiteScenario>) => void };
@@ -11,7 +12,7 @@ const panel = 'surface p-4 sm:p-5';
 export function HostStop({ scenario, ready, patch }: StopProps & { ready: boolean }) {
   const checks = [
     { title: 'Listing photos', icon: Camera, fixed: scenario.photosFixed, detail: scenario.photosFixed ? '5 photos uploaded. The illustrative minimum is met.' : '3 photos uploaded. Add photos until you reach the illustrative minimum of 5.', action: 'Add missing photos', fix: () => patch({ photosFixed: true }) },
-    { title: 'All-in pricing', icon: Tag, fixed: scenario.pricingFixed, detail: scenario.pricingFixed ? 'Comparable price confirmed for this scenario. Actual amounts: not provided.' : 'Compare the trip total with nearby stays for similar dates and amenities. Comparable range: not provided.', action: 'Confirm comparable price', fix: () => patch({ pricingFixed: true }) },
+    { title: 'All-in pricing', icon: Tag, fixed: scenario.pricingFixed, detail: scenario.pricingFixed ? 'Price checked against the comparable-stay range for this scenario. Actual amounts: not provided.' : 'Compare the trip total with nearby stays for similar dates and amenities. Comparable-stay range: not provided.', action: 'Confirm comparable price', fix: () => patch({ pricingFixed: true }) },
   ];
   return (
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -26,12 +27,15 @@ export function HostStop({ scenario, ready, patch }: StopProps & { ready: boolea
         </ul>
         <p className="muted mt-3 flex items-start gap-2 text-base"><Check size={18} className="mt-0.5 shrink-0 text-[var(--green)]" aria-hidden="true" />Other checks pass: description and arrival, toilet disclosure, privacy, response time, and calendar.</p>
       </section>
-      <aside className={`${panel} bg-[var(--warm)]`} aria-labelledby="onsite-give-up-title">
-        <h2 id="onsite-give-up-title" className="text-2xl font-extrabold">What this gives up</h2>
-        <p className="muted mt-2 text-base sm:text-lg">The listing waits while the host gets coaching, and someone has to run the gate.</p>
-        <label className="mt-3 block max-w-xs text-base font-bold">Coaching cost per listing ($)<span className="muted mt-0.5 block text-sm font-medium">Illustrative · editable</span><Input className="lp-input !text-base" type="number" min="0" step="any" placeholder="not provided" value={scenario.coachingCost} onChange={event => patch({ coachingCost: event.target.value })} /></label>
-        {!ready && <p className="mt-3 text-base font-bold text-[var(--warn)]">Apply both fixes to continue.</p>}
-      </aside>
+      <div className="space-y-3">
+        <OnsiteCoach scenario={scenario} patch={patch} />
+        <aside className={`${panel} bg-[var(--warm)]`} aria-labelledby="onsite-give-up-title">
+          <h2 id="onsite-give-up-title" className="text-2xl font-extrabold">What this gives up</h2>
+          <p className="muted mt-2 text-base sm:text-lg">The listing waits while the host gets coaching, and someone has to run the gate.</p>
+          <label className="mt-3 block max-w-xs text-base font-bold">Coaching cost per listing ($)<span className="muted mt-0.5 block text-sm font-medium">Illustrative · editable</span><Input className="lp-input !text-base" type="number" min="0" step="any" placeholder="not provided" value={scenario.coachingCost} onChange={event => patch({ coachingCost: event.target.value })} /></label>
+          {!ready && <p className="mt-3 text-base font-bold text-[var(--warn)]">Apply both fixes to continue.</p>}
+        </aside>
+      </div>
     </div>
   );
 }
@@ -79,7 +83,7 @@ const outcomes = [
 ] as const;
 const testSizes = [[100, 20], [400, 10], [1000, 6], [1500, 5]] as const;
 
-export function DecisionStop() {
+export function DecisionStop({ scenario, patch }: StopProps) {
   return (
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className={panel} aria-labelledby="onsite-holdout-title">
@@ -97,6 +101,17 @@ export function DecisionStop() {
           <tbody>{testSizes.map(([size, lift]) => <tr key={size} className="border-b border-[var(--line)]"><th scope="row" className="p-2">{size.toLocaleString('en-US')}</th><td className="p-2">About {lift} points</td></tr>)}</tbody>
         </table>
       </section>
+      <fieldset className={`${panel} min-w-0 lg:col-span-2`} aria-describedby="onsite-quality-note">
+        <legend className="px-2 text-xl font-extrabold">AI coaching quality</legend>
+        <p id="onsite-quality-note" className="muted text-base">Track the share of tips a reviewer changes or rejects, and the host acceptance rate. Illustrative fields; no measured results are provided.</p>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {([{ id: 'changedOrRejected', label: 'Tips a reviewer changes or rejects (%)' }, { id: 'accepted', label: 'Host acceptance rate (%)' }] as const).map(({ id, label }) => {
+            const value = scenario.coachingQuality[id];
+            const invalid = Number(value) < 0 || Number(value) > 100;
+            return <label key={id} className="text-base font-bold">{label}<Input className="lp-input !text-base" type="number" min="0" max="100" step="any" placeholder="not provided" value={value} aria-invalid={invalid || undefined} aria-describedby={invalid ? `onsite-${id}-error` : undefined} onChange={event => patch({ coachingQuality: { ...scenario.coachingQuality, [id]: event.target.value } })} />{invalid && <span id={`onsite-${id}-error`} className="field-error">Enter a percentage from 0 to 100.</span>}</label>;
+          })}
+        </div>
+      </fieldset>
     </div>
   );
 }

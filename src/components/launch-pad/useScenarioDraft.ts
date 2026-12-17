@@ -19,6 +19,18 @@ function decode<T extends object>(raw: string | null, defaults: T): T {
   try { return restore(defaults, JSON.parse(raw)) as T; } catch { return defaults; }
 }
 
+export function saveScenarioDrafts() {
+  try {
+    for (const [key, value] of memory) {
+      localStorage.setItem(key, value);
+      memory.delete(key);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function useScenarioDraft<T extends object>(name: string, defaults: T) {
   const key = `launch-pad:assumptions:v1:${name}`;
   const raw = useSyncExternalStore(listener => {

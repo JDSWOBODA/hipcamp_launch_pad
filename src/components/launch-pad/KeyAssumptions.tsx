@@ -1,7 +1,8 @@
-import { createContext, useContext, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { assumptions } from './assumptions';
+import { saveScenarioDrafts } from './useScenarioDraft';
 
 export const AssumptionsEditors = createContext<ReactNode>(null);
 
@@ -10,9 +11,10 @@ const badgeClass = { Brief: 'status-good', Arithmetic: 'status-neutral', Assumed
 export function KeyAssumptions() {
   const editors = useContext(AssumptionsEditors);
   const title = useRef<HTMLHeadingElement>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={() => setSaveFailed(false)}>
       <DialogTrigger asChild><Button variant="outline" className="lp-button secondary shrink-0">Key Assumptions</Button></DialogTrigger>
       <DialogContent className="launch block max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-4xl overflow-y-auto rounded-2xl border-[var(--line)] p-4 sm:rounded-2xl sm:p-6" onOpenAutoFocus={event => { event.preventDefault(); title.current?.focus({ preventScroll: true }); }}>
         <DialogHeader className="mb-4 pr-8 text-left">
@@ -35,6 +37,16 @@ export function KeyAssumptions() {
           <p className="muted text-sm">Edits update the prototype and are saved in this browser. They do not change the reference table.</p>
           {editors}
         </section>
+        <footer className="sticky -bottom-4 -mx-4 -mb-4 mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] bg-[var(--paper)] px-4 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6">
+          {saveFailed && <p role="alert" className="text-sm font-bold text-[var(--warn)]">Couldn’t save to this browser. Your edits are still available until you reload or close the page.</p>}
+          <DialogClose asChild>
+            <Button type="button" className="lp-button primary" onClick={event => {
+              if (saveScenarioDrafts()) return;
+              event.preventDefault();
+              setSaveFailed(true);
+            }}>Save Assumptions</Button>
+          </DialogClose>
+        </footer>
       </DialogContent>
     </Dialog>
   );

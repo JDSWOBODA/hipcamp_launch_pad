@@ -37,8 +37,18 @@ export function TestPlan() {
       </section>
       <aside className="review-rule" aria-labelledby="decision-rule-title"><ShieldCheck size={20} className="shrink-0" aria-hidden="true" /><div><h2 id="decision-rule-title" className="eyebrow mb-1">DECISION RULE</h2><p><strong>Expansion rule:</strong> Expand on completed, reviewed stays, not on listing count.</p><p className="mt-1">Don’t scale on booking lift alone. If bookings rise but completed stays don’t, camper guardrails worsen, or the lift is mostly displacement, stop and diagnose.</p></div></aside>
       <div className="grid gap-5 md:grid-cols-2">
-        <section className="surface cohort-card" aria-labelledby="assumptions-title"><h2 id="assumptions-title">Assumptions to confirm with Hipcamp</h2><dl className="mt-3 space-y-2 text-sm">{assumptions.map(item => <div className="border-t border-[var(--line)] pt-2" key={item}><dt className="font-bold">{item}</dt><dd className="muted">Not provided</dd></div>)}</dl></section>
-        <section className="surface cohort-card" aria-labelledby="data-requests-title"><h2 id="data-requests-title">Data I’d request</h2><dl className="mt-3 space-y-2 text-sm">{dataRequests.map(item => <div className="border-t border-[var(--line)] pt-2" key={item}><dt className="font-bold">{item}</dt><dd className="muted">Not provided</dd></div>)}</dl></section>
+        <section className="surface cohort-card" aria-labelledby="assumptions-title">
+          <h2 id="assumptions-title">Assumptions to confirm with Hipcamp</h2>
+          <ul role="list" className="mt-3 space-y-2 text-sm font-bold">
+            {assumptions.map(item => <li className="border-t border-[var(--line)] pt-2" key={item}>{item}</li>)}
+          </ul>
+        </section>
+        <section className="surface cohort-card" aria-labelledby="data-requests-title">
+          <h2 id="data-requests-title">Data I’d request</h2>
+          <ul role="list" className="mt-3 space-y-2 text-sm font-bold">
+            {dataRequests.map(item => <li className="border-t border-[var(--line)] pt-2" key={item}>{item}</li>)}
+          </ul>
+        </section>
       </div>
     </div>
   );

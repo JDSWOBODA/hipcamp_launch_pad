@@ -17,8 +17,8 @@ export function HostStop({ scenario, ready, patch }: StopProps & { ready: boolea
   return (
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className={panel} aria-labelledby="onsite-listing-title">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-extrabold uppercase tracking-wider text-[var(--green)]">Fictional listing</p><h2 id="onsite-listing-title" className="text-2xl font-extrabold">Fern Hollow Camp</h2></div><span className={`status !text-sm ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}{ready ? 'Ready' : 'Needs coaching'}</span></div>
-        <p className="muted mt-2 text-base">Ready means passed the gate, not 'has reviews'. No incentive is offered.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-extrabold uppercase tracking-wider text-[var(--green)]">Fictional listing</p><h2 id="onsite-listing-title" className="text-2xl font-extrabold">Fern Hollow Camp</h2></div><div className="flex flex-wrap items-center gap-2"><span className="status status-good !text-sm">Live</span><span className={`status !text-sm ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}{ready ? 'Meets standards' : 'Needs coaching'}</span></div></div>
+        <p className="muted mt-2 text-base">Meeting standards means passing the checks, not having reviews. No incentive is offered.</p>
         <ul className="mt-3 space-y-2">
           {checks.map(({ title, icon: Icon, fixed, detail, action, fix }) => <li key={title} className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--line)] p-3">
             <span className="section-icon"><Icon size={20} aria-hidden="true" /></span><div className="min-w-0 flex-1 basis-48"><h3 className="font-extrabold">{title} <span className={`ml-1 text-sm ${fixed ? 'text-[var(--green)]' : 'text-[var(--warn)]'}`}>· {fixed ? 'Pass' : 'Fix'}</span></h3><p className="muted mt-0.5 text-base leading-snug">{detail}</p></div>
@@ -26,14 +26,15 @@ export function HostStop({ scenario, ready, patch }: StopProps & { ready: boolea
           </li>)}
         </ul>
         <p className="muted mt-3 flex items-start gap-2 text-base"><Check size={18} className="mt-0.5 shrink-0 text-[var(--green)]" aria-hidden="true" />Other checks pass: description and arrival, toilet disclosure, privacy, response time, and calendar.</p>
+        <p className="muted mt-3 text-base">Hosts go live right away. Coaching helps listings meet standards to earn a first booking in the first 30 days.</p>
       </section>
       <div className="space-y-3">
         <OnsiteCoach scenario={scenario} patch={patch} />
         <aside className={`${panel} bg-[var(--warm)]`} aria-labelledby="onsite-give-up-title">
           <h2 id="onsite-give-up-title" className="text-2xl font-extrabold">What this gives up</h2>
-          <p className="muted mt-2 text-base sm:text-lg">The listing waits while the host gets coaching, and someone has to run the gate.</p>
+          <p className="muted mt-2 text-base sm:text-lg">Someone has to run the screener and coach hosts. The listing stays live while it works toward match-alert eligibility.</p>
           <label className="mt-3 block max-w-xs text-base font-bold">Coaching cost per listing ($)<span className="muted mt-0.5 block text-sm font-medium">Illustrative · editable</span><Input className="lp-input !text-base" type="number" min="0" step="any" placeholder="not provided" value={scenario.coachingCost} onChange={event => patch({ coachingCost: event.target.value })} /></label>
-          {!ready && <p className="mt-3 text-base font-bold text-[var(--warn)]">Apply both fixes to continue.</p>}
+          {!ready && <p className="mt-3 text-base font-bold text-[var(--warn)]">Apply both fixes to continue the demo.</p>}
         </aside>
       </div>
     </div>

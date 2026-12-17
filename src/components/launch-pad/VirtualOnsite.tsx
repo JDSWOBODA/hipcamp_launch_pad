@@ -86,7 +86,7 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
         <details ref={tradeoffs} className="surface mt-3 px-4 py-3 sm:px-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-extrabold marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">Tradeoffs <ChevronDown size={19} aria-hidden="true" /></summary>
           <div className="mt-3 grid gap-4 border-t border-[var(--line)] pt-3 text-base md:grid-cols-3">
-            <div><h2 className="font-extrabold">What this gives up</h2><p className="muted mt-1">Some listings wait. Ranking is the bigger lever, and we aren’t pulling it first. We give up some reach.</p></div>
+            <div><h2 className="font-extrabold">What this gives up</h2><p className="muted mt-1">Some live listings aren’t eligible for match alerts yet. Ranking is the bigger lever, and we aren’t pulling it first. We give up some reach.</p></div>
             <div><h2 className="font-extrabold">Risks to campers</h2><p className="muted mt-1">A listing that isn’t truly ready; wrong-fit campers; cancellations and no-shows.</p></div>
             <div><h2 className="font-extrabold">What we’re not doing</h2><p className="muted mt-1">No blanket boost, sitewide discount, sponsorship rollout, or rewards tied to positive reviews. Incentives are <strong>first to cut</strong>.</p></div>
           </div>

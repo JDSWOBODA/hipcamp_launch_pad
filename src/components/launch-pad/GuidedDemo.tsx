@@ -2,9 +2,9 @@ import { ArrowRight, Check, Route } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const steps = [
-  { title: 'Needs coaching', narration: 'Start with the failed checks: Fern Hollow needs coaching before it can be matched to campers.' },
-  { title: 'Fix the checks', narration: 'Apply the fictional fixes to clear the failed checks before sending any campers to the listing.' },
-  { title: 'Passes the gate', narration: 'Passing the gate makes the listing eligible for a match alert; the recommended first test has no incentive.' },
+  { title: 'Needs coaching', narration: 'Fern Hollow is already live and needs coaching before it qualifies for match alerts.' },
+  { title: 'Fix the checks', narration: 'Apply the fictional fixes while the listing stays live.' },
+  { title: 'Meets standards', narration: 'Meeting standards makes the listing eligible for a match alert; the recommended first test has no incentive.' },
   { title: 'Camper view', narration: 'Preview adding Fern Hollow to an existing saved-search alert for campers whose needs fit the campsite. Nothing is sent, and ranking stays unchanged.' },
   { title: 'Levers', narration: 'Look at nights added as well as bookings. Consider an incentive only if listing views are healthy but bookings are weak and price looks like the barrier.' },
   { title: 'Test plan', narration: 'Compare gate-passing test and holdout groups. Expand on completed, reviewed stays without worsening camper outcomes, not on listing count.' },

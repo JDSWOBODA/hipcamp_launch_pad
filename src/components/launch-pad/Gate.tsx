@@ -40,8 +40,8 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
     <div className="gate-grid">
       <section className="surface checklist" aria-labelledby="checklist-title">
         <div className="checklist-head">
-          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Ready means passed the gate, not 'has reviews'.</p><p className="muted mt-1 text-sm">Every check must pass to make the listing eligible for alerts. A match still depends on what the camper needs.</p></div></div>
-          <span className={`status ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}{ready ? 'Pass · Ready to launch' : 'Fail · Needs coaching'}</span>
+          <div className="flex items-start gap-3.5"><span className="section-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><h2 id="checklist-title">Readiness checklist</h2><p className="muted mt-1 text-sm">Meeting standards means passing the checks, not having reviews.</p><p className="muted mt-1 text-sm">Every check must pass to make the listing eligible for alerts. A match still depends on what the camper needs.</p></div></div>
+          <span className={`status ${ready ? 'status-good' : 'status-warn'}`} role="status">{ready ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}{ready ? 'Meets standards' : 'Needs coaching'}</span>
         </div>
         <div className="progress-track" aria-hidden="true"><div style={{ width: `${(gateChecks.length - remaining.length) / gateChecks.length * 100}%` }} /></div>
         <ul className="check-rows">
@@ -59,14 +59,15 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
             </li>
           ))}
         </ul>
+        <p className="muted mt-3 text-sm">Hosts go live right away. Coaching helps listings meet standards to earn a first booking in the first 30 days.</p>
         <div className="gate-note"><CircleHelp size={17} aria-hidden="true"/><p><span className="eyebrow block mb-1">GATE ASSUMPTION</span>Gated listings are assumed to perform at least as well as the 2025 cohort.</p></div>
         <aside className="mt-3 rounded-xl border border-[var(--line)] px-3 py-2.5 text-sm"><h3 className="font-extrabold">Why readiness comes first</h3><p className="muted mt-1">From my own experience: I camped about 20 nights and started to host, and toilet setup stalled me. One person’s view, not evidence.</p></aside>
       </section>
       <div className="gate-side">
         <section className="surface overflow-hidden" aria-labelledby="listing-title">
           <div className="photo woodland gate-photo"><img {...campPhotos.woodland} loading="lazy" decoding="async" /><span className="photo-tag">FICTIONAL LISTING</span></div>
-          <div className="listing-body"><p className="eyebrow listing-kicker">NEW HOST SPOTLIGHT</p><h2 id="listing-title">Fern Hollow Camp</h2><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> Pinewater Valley · Hosted by Rowan</p>
-            <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">{ready ? 'Exposure & incentives unlocked' : 'Exposure & incentives locked'}</p><p className="muted mt-0.5 text-xs">{ready ? 'Start with alerts to interested campers, without changing search ranking or offering a subsidy.' : 'Pass every check to qualify for match alerts and unlock offer previews.'}</p></div></div>
+          <div className="listing-body"><p className="eyebrow listing-kicker">NEW HOST SPOTLIGHT</p><div className="flex flex-wrap items-center gap-2"><h2 id="listing-title">Fern Hollow Camp</h2><span className="status status-good">Live</span></div><p className="muted mt-1 flex items-center gap-1.5 text-sm"><MapPin size={15} aria-hidden="true" /> Pinewater Valley · Hosted by Rowan</p>
+            <div className="eligibility"><span className="eligibility-icon">{ready ? <ShieldCheck size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}</span><div><p className="text-sm font-extrabold">Match alerts & offer previews</p><p className="muted mt-0.5 text-xs">{ready ? 'Start with alerts to interested campers, without changing search ranking or offering a subsidy.' : 'Fern Hollow is live. Pass every check to qualify for match alerts and offer previews.'}</p></div></div>
             {ready && <fieldset className="mt-4 min-w-0" aria-describedby="incentive-options-help">
               <legend className="eyebrow listing-kicker"><span className="flex items-center gap-2"><Gift size={15} aria-hidden="true" /> CHOOSE A LISTING INCENTIVE</span></legend>
               <div className="mt-2 space-y-2">
@@ -80,7 +81,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
           </div>
         </section>
         <section className="coach-card" aria-labelledby="coach-title">
-          <div className="flex items-center gap-3"><span className="coach-icon">{ready ? <Check size={19} aria-hidden="true" /> : <TriangleAlert size={19} aria-hidden="true" />}</span><div><p className="eyebrow">{ready ? 'GATE PASSED' : 'HOST COACHING'}</p><h2 id="coach-title">{ready ? 'Ready for campers' : 'What to fix, in order'}</h2></div></div>
+          <div className="flex items-center gap-3"><span className="coach-icon">{ready ? <Check size={19} aria-hidden="true" /> : <TriangleAlert size={19} aria-hidden="true" />}</span><div><p className="eyebrow">{ready ? 'CHECKS PASSED' : 'HOST COACHING'}</p><h2 id="coach-title">{ready ? 'Meets standards' : 'What to fix, in order'}</h2></div></div>
           {ready ? <p className="muted my-4 text-sm">All checks pass. See the trust signals and any selected incentive in the camper preview.</p> : <ol className="coach-list">{remaining.map(({ id, fix }, i) => <li key={id}><span aria-hidden="true">{i + 1}</span>{fix}</li>)}</ol>}
           <Button className={ready ? 'lp-button primary' : 'lp-button secondary'} onClick={preview}>Preview camper view <ArrowRight size={16} aria-hidden="true" /></Button>
         </section>
@@ -89,7 +90,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
     <section className="surface mt-5 px-4 py-3 sm:px-5" aria-labelledby="host-path-title">
       <h3 id="host-path-title" className="eyebrow listing-kicker">ILLUSTRATIVE FOUR-WEEK HOST PATH</h3>
       <ol className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm font-bold sm:grid-cols-4">
-        <li>Publish after passing</li><li>Consider an intro rate only if price is the barrier</li><li>Respond to campers</li><li>Review the first stay and ask for honest feedback</li>
+        <li>Go live and start coaching</li><li>Consider an intro rate only if price is the barrier</li><li>Respond to campers</li><li>Review the first stay and ask for honest feedback</li>
       </ol>
     </section>
     </>

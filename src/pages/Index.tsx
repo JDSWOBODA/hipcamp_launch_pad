@@ -6,6 +6,8 @@ import { Camper } from '@/components/launch-pad/Camper';
 import { Cohort } from '@/components/launch-pad/Cohort';
 import { TestPlan } from '@/components/launch-pad/TestPlan';
 import { GuidedDemo } from '@/components/launch-pad/GuidedDemo';
+import { VirtualOnsite } from '@/components/launch-pad/VirtualOnsite';
+import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from '@/components/launch-pad/incentives';
 
 const sections = {
@@ -23,6 +25,19 @@ const defaultReadiness = {
 };
 
 export default function Index() {
+  const [onsite, setOnsite] = useState(true);
+  const [openedFullPrototype, setOpenedFullPrototype] = useState(false);
+
+  return <>
+    <div hidden={!onsite}><VirtualOnsite active={onsite} openFullPrototype={() => { setOpenedFullPrototype(true); setOnsite(false); }} /></div>
+    {openedFullPrototype && <div hidden={onsite}>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+      <FullPrototype openOnsite={() => setOnsite(true)} />
+    </div>}
+  </>;
+}
+
+function FullPrototype({ openOnsite }: { openOnsite: () => void }) {
   const gateTab = useRef<HTMLButtonElement>(null);
   const camperTab = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<keyof typeof sections>('gate');
@@ -107,6 +122,7 @@ export default function Index() {
               <TabsTrigger value="cohort"><ChartNoAxesCombined size={16} aria-hidden="true" /><span>Cohort & levers</span></TabsTrigger>
               <TabsTrigger value="test"><FlaskConical size={16} aria-hidden="true" /><span>Test plan</span></TabsTrigger>
             </TabsList>
+            <Button variant="outline" className="self-start rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white lg:self-center" onClick={openOnsite}>Virtual onsite</Button>
           </div>
         </header>
         <div className="disclaimer"><Info size={15} aria-hidden="true" /> Concept prototype for a product exercise. Not Hipcamp data.</div>

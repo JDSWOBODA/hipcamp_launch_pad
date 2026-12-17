@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
 .launch { --forest:#1d2a22; --green:#2f6b4f; --sand:#e9b872; --orange:#d9622b; --paper:#f7f4ec; --white:#fffdf8; --muted:#515d52; --line:#e3e4d8; --sage:#e8eee3; --warn:#8b3e1e; --warm:#fbeddc; background:var(--paper); color:var(--forest); font-family:'DM Sans',system-ui,sans-serif; }
+.launch.onsite { font-family:system-ui,sans-serif; }
 .launch :focus-visible { outline:2px solid var(--green); outline-offset:3px; }
 .lp-wrap { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8 xl:px-10; }
 .site-top { @apply sticky top-0 z-20; }

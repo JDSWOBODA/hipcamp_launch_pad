@@ -77,7 +77,7 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
           <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-extrabold sm:text-base" aria-live="polite">{step + 1} of 3</span><Button variant="outline" className="lp-button secondary" aria-keyshortcuts="R" onClick={reset}><RotateCcw aria-hidden="true" /> Reset scenario</Button></div>
         </div>
         <div className="mb-4 mt-4 sm:mt-5">
-          <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold tracking-tight sm:text-5xl">{stops[step].title}</h1>
+          <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold tracking-tight focus-visible:!outline-none sm:text-5xl">{stops[step].title}</h1>
           <p className="muted mt-2 max-w-4xl text-base leading-snug sm:text-lg">Help ready listings earn a first booking within 30 days: gate readiness, coach hosts, and start without a subsidy.</p>
         </div>
         {step === 0 && <HostStop scenario={scenario} ready={ready} patch={patch} />}

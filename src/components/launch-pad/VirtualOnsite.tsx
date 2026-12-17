@@ -60,7 +60,10 @@ export function VirtualOnsite({ active, openFullPrototype }: { active: boolean; 
       <div className="site-top">
         <header className="site-header">
           <div className="lp-wrap flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex items-center gap-3"><span className="brand-mark"><TentTree size={23} aria-hidden="true" /></span><div><p className="text-xl font-extrabold leading-tight sm:text-2xl">Launch Pad · Virtual onsite</p><p className="mt-0.5 text-sm font-semibold text-[var(--sage)]">Presenter mode · About 3 minutes</p></div></div>
+            <div className="flex items-center gap-3">
+              <span className="brand-mark"><TentTree size={23} strokeWidth={1.8} aria-hidden="true" /></span>
+              <span><span className="block text-[23px] font-extrabold leading-none tracking-tight">Hipcamp Launch Pad Beta</span><span className="brand-caption">MARKETPLACE LAB</span></span>
+            </div>
             <Button variant="outline" className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" onClick={openFullPrototype}>Full prototype <ArrowRight aria-hidden="true" /></Button>
           </div>
         </header>

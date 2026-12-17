@@ -4,17 +4,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { incentiveOptions } from './incentives';
 import { MarketFunnel, type marketScenarios } from './MarketFunnel';
-import { defaultIncentive, monthOneBooked, monthOneUnbooked, monthThreeBooked, monthSixUnbooked } from './assumptions';
+import { calculatorDefaults, defaultIncentive, isPlanningValue, monthOneBooked, monthOneUnbooked, monthThreeBooked, monthSixUnbooked, timingAndCostDefaults } from './assumptions';
 import { KeyAssumptions } from './KeyAssumptions';
 import { useScenarioDraft } from './useScenarioDraft';
 
 const brief = { first: monthOneBooked, third: monthThreeBooked, sixth: 100 - monthSixUnbooked, unbooked: monthSixUnbooked };
 const incentiveTypes = [defaultIncentive, ...incentiveOptions.map(({ name }) => name)] as const;
-const defaultAssumptions = { incentive: defaultIncentive as typeof incentiveTypes[number], cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25' };
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 function BriefChart() {
+  const [{ reviewLag }] = useScenarioDraft('timing-and-cost', timingAndCostDefaults);
   const points = [
     { month: 1, x: 45, share: brief.first },
     { month: 3, x: 217, share: brief.third },
@@ -41,7 +41,7 @@ function BriefChart() {
         [`${brief.third}% − ${brief.first}% = ${brief.third - brief.first} points`, 'Gained in months 2–3'],
         [`${brief.sixth}% − ${brief.third}% = ${brief.sixth - brief.third} points`, 'Gained in months 4–6'],
       ].map(([formula, label]) => <div key={label}><code>{formula}</code><p>{label}</p></div>)}</div>
-      <dl className="evidence-strip"><div><dt>Review milestone</dt><dd>One honest review after a completed stay</dd></div><div><dt>Review lag</dt><dd>Not provided</dd></div></dl>
+      <dl className="evidence-strip"><div><dt>Review milestone</dt><dd>One honest review after a completed stay</dd></div><div><dt>Review lag</dt><dd>{isPlanningValue(reviewLag) ? `${reviewLag} ${Number(reviewLag) === 1 ? 'day' : 'days'} (assumed)` : 'Not provided'}</dd></div></dl>
     </section>
   );
 }
@@ -53,7 +53,7 @@ export function Calculator({ scenario, editor = false }: { scenario: MarketScena
   const bookingBaseline = scenario.booked / scenario.eligible * 100;
   const baselineLabel = number.format(bookingBaseline);
   const maxLift = 100 - bookingBaseline;
-  const defaults = { ...defaultAssumptions, cohort: String(scenario.eligible) };
+  const defaults = calculatorDefaults(scenario.eligible);
   const [inputs, setInputs] = useScenarioDraft(`calculator:${scenario.id}`, defaults);
   const noIncentive = inputs.incentive === 'None';
   const cohort = Number(inputs.cohort);

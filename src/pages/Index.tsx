@@ -141,7 +141,7 @@ export default function Index() {
         <GuidedDemo step={demoStep} ready={ready} complete={demoComplete} next={advanceDemo} restart={restartDemo} />
         <TabsContent value="gate" className="lp-panel"><Gate readiness={readiness} ready={ready} incentive={incentive} selectIncentive={(nextIncentive) => setDraft(current => ({ ...current, incentive: nextIncentive }))} photos={photos} setPhotos={(nextPhotos) => setDraft(current => ({ ...current, photos: nextPhotos }))} toggle={(id) => setDraft(current => ({ ...current, checks: { ...current.checks, [id]: !current.checks[id] } }))} preview={() => { setTab('camper'); camperTab.current?.focus(); }} /></TabsContent>
         <TabsContent value="camper" forceMount hidden={tab !== 'camper'} className="lp-panel"><Camper ready={ready} incentive={ready ? incentive : 'None'} matchEnabled={matchEnabled} setMatchEnabled={setMatchEnabled} goToGate={() => { setTab('gate'); gateTab.current?.focus(); }} /></TabsContent>
-        <AssumptionsEditors.Provider value={<><Calculator editor scenario={marketScenario} /><TestSize editor /><GuardrailScenario editor /></>}>
+        <AssumptionsEditors.Provider value={{ marketScenario, editors: <><Calculator editor scenario={marketScenario} /><TestSize editor /><GuardrailScenario editor /></> }}>
           <TabsContent value="cohort" forceMount hidden={tab !== 'cohort'} className="lp-panel"><Cohort scenario={marketScenario} select={setMarketScenario} /></TabsContent>
           <TabsContent value="test" forceMount hidden={tab !== 'test'} className="lp-panel"><TestPlan /></TabsContent>
         </AssumptionsEditors.Provider>

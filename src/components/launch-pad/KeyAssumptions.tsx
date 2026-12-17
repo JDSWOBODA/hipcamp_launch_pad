@@ -1,17 +1,24 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { assumptions } from './assumptions';
-import { saveScenarioDrafts } from './useScenarioDraft';
+import { Input } from '@/components/ui/input';
+import { assumptions, calculatorDefaults, isPlanningValue, timingAndCostDefaults } from './assumptions';
+import { marketScenarios } from './MarketFunnel';
+import { saveScenarioDrafts, useScenarioDraft } from './useScenarioDraft';
 
-export const AssumptionsEditors = createContext<ReactNode>(null);
+export const AssumptionsEditors = createContext<{ editors: ReactNode; marketScenario: typeof marketScenarios[number] }>({ editors: null, marketScenario: marketScenarios[0] });
 
 const badgeClass = { Brief: 'status-good', Arithmetic: 'status-neutral', Assumed: 'status-warn', 'Not provided': 'status-neutral' };
 
 export function KeyAssumptions() {
-  const editors = useContext(AssumptionsEditors);
+  const { editors, marketScenario } = useContext(AssumptionsEditors);
   const title = useRef<HTMLHeadingElement>(null);
+  const fieldId = useId();
   const [saveFailed, setSaveFailed] = useState(false);
+  const [timingAndCost, setTimingAndCost] = useScenarioDraft('timing-and-cost', timingAndCostDefaults);
+  const [calculator, setCalculator] = useScenarioDraft(`calculator:${marketScenario.id}`, calculatorDefaults(marketScenario.eligible));
+  const values = { ...timingAndCost, payout: calculator.cost };
+  const hasInvalidValue = Object.values(values).some(value => value !== '' && !isPlanningValue(value));
 
   return (
     <Dialog onOpenChange={() => setSaveFailed(false)}>
@@ -22,25 +29,49 @@ export function KeyAssumptions() {
           <DialogDescription className="muted">Illustrative, not a forecast. Fictional data.</DialogDescription>
         </DialogHeader>
         <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--white)]" tabIndex={0} role="region" aria-label="Assumptions table">
-          <table aria-label="Reference assumptions" className="w-full min-w-[34rem] text-left text-sm">
+          <table aria-label="Key assumptions and planning inputs" className="w-full min-w-[34rem] text-left text-sm">
             <thead className="bg-[var(--sage)]"><tr>{['Assumption', 'Value', 'Type', 'Note'].map(column => <th scope="col" key={column} className="px-3 py-2">{column}</th>)}</tr></thead>
-            <tbody>{assumptions.map(row => <tr key={row.assumption} className="border-t border-[var(--line)] align-top">
-              <th scope="row" className="px-3 py-2 font-bold">{row.assumption}</th>
-              <td className="px-3 py-2">{typeof row.value === 'string' ? row.value : <ul>{row.value.map(value => <li key={value}>{value}</li>)}</ul>}</td>
-              <td className="px-3 py-2"><span className={`status whitespace-nowrap ${badgeClass[row.type]}`}>{row.type}</span></td>
-              <td className="muted px-3 py-2">{row.note}</td>
-            </tr>)}</tbody>
+            <tbody>{assumptions.map(row => {
+              let type: keyof typeof badgeClass;
+              let valueCell: ReactNode;
+              if ('field' in row) {
+                const { field, unit } = row;
+                const value = values[field];
+                const valid = isPlanningValue(value);
+                const invalid = value !== '' && !valid;
+                const errorId = `${fieldId}-${field}-error`;
+                type = valid ? 'Assumed' : 'Not provided';
+                valueCell = <label className="block min-w-28">
+                  <span className="mb-1 block text-xs font-bold"><span className="sr-only">{row.assumption} </span>{unit}</span>
+                  <Input className="lp-input" type="number" min={0} step="any" placeholder="—" value={value} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} onChange={event => {
+                    const next = event.target.value;
+                    if (field === 'payout') setCalculator(current => ({ ...current, cost: next }));
+                    else setTimingAndCost(current => ({ ...current, [field]: next }));
+                  }} />
+                  {invalid && <span id={errorId} className="field-error">Enter a nonnegative number.</span>}
+                </label>;
+              } else {
+                type = row.type;
+                valueCell = typeof row.value === 'string' ? row.value : <ul>{row.value.map(value => <li key={value}>{value}</li>)}</ul>;
+              }
+              return <tr key={row.assumption} className="border-t border-[var(--line)] align-top">
+                <th scope="row" className="px-3 py-2 font-bold">{row.assumption}</th>
+                <td className="px-3 py-2">{valueCell}</td>
+                <td className="px-3 py-2"><span className={`status whitespace-nowrap ${badgeClass[type]}`}>{type}</span></td>
+                <td className="muted px-3 py-2">{row.note}</td>
+              </tr>;
+            })}</tbody>
           </table>
         </div>
         <section className="mt-5 space-y-3" aria-label="Editable scenario inputs">
           <h3 className="text-lg font-extrabold">Editable scenario inputs</h3>
-          <p className="muted text-sm">Edits update the prototype and are saved in this browser. They do not change the reference table.</p>
+          <p className="muted text-sm">Edits update the prototype and are saved in this browser. The brief figures and arithmetic stay fixed.</p>
           {editors}
         </section>
         <footer className="sticky -bottom-4 -mx-4 -mb-4 mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--line)] bg-[var(--paper)] px-4 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6">
           {saveFailed && <p role="alert" className="text-sm font-bold text-[var(--warn)]">Couldn’t save to this browser. Your edits are still available until you reload or close the page.</p>}
           <DialogClose asChild>
-            <Button type="button" className="lp-button primary" onClick={event => {
+            <Button type="button" className="lp-button primary" disabled={hasInvalidValue} onClick={event => {
               if (saveScenarioDrafts()) return;
               event.preventDefault();
               setSaveFailed(true);

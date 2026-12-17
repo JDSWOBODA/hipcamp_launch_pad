@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Input } from '@/components/ui/input';
-import { monthOneBooked, planningEstimates, treatmentShare } from './assumptions';
+import { isPlanningValue, monthOneBooked, planningEstimates, timingAndCostDefaults, treatmentShare } from './assumptions';
 import { KeyAssumptions } from './KeyAssumptions';
 import { useScenarioDraft } from './useScenarioDraft';
 
@@ -21,6 +21,7 @@ function normalQuantile(p: number) {
 export function TestSize({ editor = false }: { editor?: boolean }) {
   const titleId = useId();
   const [inputs, setInputs] = useScenarioDraft('test-size', defaults);
+  const [{ reviewLag }] = useScenarioDraft('timing-and-cost', timingAndCostDefaults);
   const valid = fields.every(({ id, min, max }) => Number(inputs[id]) >= min && Number(inputs[id]) <= max);
   const baseline = Number(inputs.baseline) / 100;
   const multiplier = valid ? normalQuantile(1 - Number(inputs.significance) / 200) + normalQuantile(Number(inputs.power) / 100) : null;
@@ -53,7 +54,7 @@ export function TestSize({ editor = false }: { editor?: boolean }) {
           </tbody>
         </table>
         <p className="muted mt-3 text-xs">Rough two-sided normal approximation using baseline variance, rounded to one significant digit. Confirm sizing with Analytics.</p>
-        <p className="mt-2 text-sm font-bold">Duration must outlast the review lag, which is not provided. Set it with Analytics.</p>
+        <p className="mt-2 text-sm font-bold">{isPlanningValue(reviewLag) ? `Duration must outlast the assumed review lag (${reviewLag} ${Number(reviewLag) === 1 ? 'day' : 'days'}). Confirm it with Analytics.` : 'Duration must outlast the review lag, which is not provided. Set it with Analytics.'}</p>
       </>}
     </section>
   );

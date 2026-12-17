@@ -1,3 +1,5 @@
+import type { ListingIncentive } from './incentives';
+
 export const monthOneBooked = 39;
 export const monthThreeBooked = 54;
 export const monthSixUnbooked = 38;
@@ -8,6 +10,16 @@ export const planningEstimates = [
   [100, 20], [400, 10], [1000, 6], [1500, 5],
 ] as const;
 
+export const timingAndCostDefaults = { reviewLag: '', coachingCost: '' };
+
+export function calculatorDefaults(eligible: number) {
+  return { incentive: defaultIncentive as ListingIncentive, cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25', cohort: String(eligible) };
+}
+
+export function isPlanningValue(value: string) {
+  return value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
+}
+
 export const assumptions = [
   { assumption: 'Booked in month one', value: `${monthOneBooked}%`, type: 'Brief', note: 'Overall first-booking rate, not the gate-passing baseline.' },
   { assumption: 'Booked by month three', value: `${monthThreeBooked}%`, type: 'Brief', note: 'Cumulative first bookings.' },
@@ -16,6 +28,7 @@ export const assumptions = [
   { assumption: 'Treatment share', value: `${treatmentShare}%`, type: 'Assumed', note: 'The test and holdout groups are the same size.' },
   { assumption: 'Test-size table', value: planningEstimates.map(([size, lift]) => `${size.toLocaleString('en-US')} per group: about ${lift} points`), type: 'Assumed', note: 'Planning estimate, not measured lift.' },
   { assumption: 'Incentive', value: defaultIncentive === 'None' ? 'Off by default' : defaultIncentive, type: 'Assumed', note: 'The initial test starts without a subsidy.' },
-  { assumption: 'Review lag', value: '—', type: 'Not provided', note: 'Confirm timing before setting the test duration.' },
-  { assumption: 'Coaching cost', value: '—', type: 'Not provided', note: 'No measured cost per listing.' },
+  { assumption: 'Review lag', field: 'reviewLag', unit: 'days', note: 'Time from booking to review. Confirm with Analytics before setting the test duration.' },
+  { assumption: 'Coaching cost', field: 'coachingCost', unit: '$ per listing', note: 'A planning input, not a measured cost.' },
+  { assumption: 'Incentive value', field: 'payout', unit: '$ per first booking', note: 'Payout for the selected market scenario. Used in the calculator only when an incentive is selected.' },
 ] as const;

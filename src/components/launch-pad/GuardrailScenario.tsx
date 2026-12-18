@@ -89,27 +89,32 @@ function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) 
   const titleId = useId();
   const counts = { control: funnelCounts(arms.control), test: funnelCounts(arms.test) };
   return (
-    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby={titleId}>
+    <section className="rounded-2xl border border-[var(--line)] p-4 sm:p-5" aria-labelledby={titleId}>
       <h4 id={titleId} className="font-extrabold">Pilot funnel</h4>
-      <p className="muted mt-1 text-sm">A listing view is a camper viewing the listing page online. Count each gate-passing listing once per outcome and use the same follow-up period for both groups. Rates use the gate-passing listing count.</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <p className="muted mt-2 text-sm leading-relaxed">A listing view is a camper viewing the listing page online. Count each gate-passing listing once per outcome and use the same follow-up period for both groups. Rates use the gate-passing listing count.</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         {armIds.map(id => {
           const arm = arms[id];
           const { eligible, bookings } = counts[id];
-          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 pb-3 pt-1">
-            <legend className="px-1 text-sm font-extrabold">{armTitles[id]}</legend>
-            <div className="grid gap-x-3 gap-y-3 lg:grid-cols-2 lg:gap-y-2 lg:[&>label]:row-span-2 lg:[&>label]:grid lg:[&>label]:grid-rows-subgrid lg:[&>label]:gap-y-0">
+          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:p-5">
+            <legend className="sr-only">{armTitles[id]}</legend>
+            <p aria-hidden="true" className="mb-4 border-b border-[var(--line)] pb-2 text-sm font-extrabold">{armTitles[id]}</p>
+            <div className="grid gap-x-4 gap-y-4 xl:grid-cols-2 xl:[&>label]:row-span-2 xl:[&>label]:grid xl:[&>label]:grid-rows-subgrid xl:[&>label]:gap-y-0">
               <ScenarioInput label="Gate-passing listings" value={arm.eligible} update={value => update(id, 'eligible', value)} min={1} whole />
               {funnelSteps.map(({ id: field, label }) => <ScenarioInput key={field} label={label} value={arm[field]} update={value => update(id, field, value)} max={(field === 'completed' ? bookings ?? eligible : eligible) ?? undefined} whole />)}
             </div>
           </fieldset>;
         })}
       </div>
-      <dl className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-y-1" aria-live="polite">
+      <dl className="mt-4 grid gap-4 md:grid-cols-3 md:gap-y-2" aria-live="polite">
         {funnelSteps.map(({ id, label }) => {
           const controlRate = rate(counts.control[id], counts.control.eligible);
           const testRate = rate(counts.test[id], counts.test.eligible);
-          return <div key={id} className="min-w-0 rounded-xl bg-[var(--sage)] p-3 text-sm sm:row-span-3 sm:grid sm:grid-rows-subgrid"><dt className="font-extrabold">{label}</dt><dd className="muted">Holdout group: {percentage(controlRate)} · Test group: {percentage(testRate)}</dd><dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd></div>;
+          return <div key={id} className="grid min-w-0 gap-y-2 rounded-xl bg-[var(--sage)] p-4 text-sm md:row-span-3 md:grid-rows-subgrid">
+            <dt className="font-extrabold">{label}</dt>
+            <dd className="muted"><span className="block">Holdout group: {percentage(controlRate)}</span><span className="block">Test group: {percentage(testRate)}</span></dd>
+            <dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd>
+          </div>;
         })}
       </dl>
     </section>
@@ -138,17 +143,18 @@ function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThres
   const status = insufficient ? 'Not enough evidence' : breach ? 'Stop and investigate' : 'Within tolerance';
 
   return (
-    <section className="rounded-2xl border border-[var(--line)] p-3.5 sm:p-4" aria-labelledby={titleId}>
+    <section className="rounded-2xl border border-[var(--line)] p-4 sm:p-5" aria-labelledby={titleId}>
       <h4 id={titleId} className="font-extrabold">{metric.title}</h4>
-      <p className="muted mt-1 text-sm">{metric.detail}</p>
-      <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
+      <p className="muted mt-2 text-sm leading-relaxed">{metric.detail}</p>
+      <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
         {armIds.map((id, index) => {
           const result = results[index];
           const arm = arms[id];
-          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 pb-3 pt-1">
-            <legend className="px-1 text-sm font-extrabold">{armTitles[id]}</legend>
-            <p className="muted mb-2 text-xs">{isReview ? 'Completed first stays' : 'Confirmed first bookings'}: {result.denominator === null ? 'Not provided' : format.format(result.denominator)} · from the pilot funnel</p>
-            <div className="grid gap-2 lg:grid-cols-2">
+          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:p-5">
+            <legend className="sr-only">{armTitles[id]}</legend>
+            <p aria-hidden="true" className="mb-3 border-b border-[var(--line)] pb-2 text-sm font-extrabold">{armTitles[id]}</p>
+            <p className="muted mb-3 text-xs">{isReview ? 'Completed first stays' : 'Confirmed first bookings'}: {result.denominator === null ? 'Not provided' : format.format(result.denominator)} · from the pilot funnel</p>
+            <div className={isReview ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4'}>
               {metric.id === 'reviews' ? reviewChoices.map(({ id: choice, label }) => <ScenarioInput key={choice} label={label} whole value={arm[choice]} update={value => update(id, choice, value)} />) : <ScenarioInput label={metric.numerator} whole max={result.denominator ?? undefined} value={arm[metric.id]} update={value => update(id, metric.id, value)} />}
             </div>
             {isReview ? <div className="mt-2 text-sm">
@@ -227,10 +233,12 @@ export function GuardrailScenario({ editor = false }: { editor?: boolean }) {
       <h3 className="flex items-center gap-2 font-extrabold"><ClipboardCheck size={18} aria-hidden="true" /> Camper guardrails</h3>
       <p className="muted mt-1 text-sm">Compare gate-passing new listings over the same period: the match addition in existing alerts for the test group, and the current experience for the holdout group. Actual holdout baseline and test results: Not provided. The brief’s overall booking rate is not the gate-passing baseline.</p>
       <div className="preview-note"><AlertTriangle size={17} className="shrink-0" aria-hidden="true" /><p className="text-sm"><strong>Safety override:</strong> Pause and investigate a credible serious safety incident linked to the pilot without waiting for a rate threshold.</p></div>
-      <details className="mt-3 rounded-xl bg-[var(--sand)] p-3 text-[var(--forest)] sm:p-4 [&_.muted]:text-[var(--forest)]">
+      <details className="mt-3 rounded-xl bg-[var(--sand)] px-3 py-3 text-[var(--forest)] sm:px-5 open:pb-4 sm:open:pb-5 [&_.muted]:text-[var(--forest)]">
         <summary className="cursor-pointer font-extrabold">Try a scenario</summary>
-        <div className="mt-3 flex justify-end"><KeyAssumptions /></div>
-        {fields}
+        <div className="mt-3 border-t border-[var(--forest)]/20 pt-3 sm:mt-4 sm:pt-4">
+          <div className="flex justify-end"><KeyAssumptions /></div>
+          {fields}
+        </div>
       </details>
     </div>
   );

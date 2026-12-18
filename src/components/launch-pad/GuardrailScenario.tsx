@@ -227,8 +227,8 @@ export function GuardrailScenario({ editor = false }: { editor?: boolean }) {
       <h3 className="flex items-center gap-2 font-extrabold"><ClipboardCheck size={18} aria-hidden="true" /> Camper guardrails</h3>
       <p className="muted mt-1 text-sm">Compare gate-passing new listings over the same period: the match addition in existing alerts for the test group, and the current experience for the holdout group. Actual holdout baseline and test results: Not provided. The brief’s overall booking rate is not the gate-passing baseline.</p>
       <div className="preview-note"><AlertTriangle size={17} className="shrink-0" aria-hidden="true" /><p className="text-sm"><strong>Safety override:</strong> Pause and investigate a credible serious safety incident linked to the pilot without waiting for a rate threshold.</p></div>
-      <details className="mt-3 rounded-xl border border-[var(--line)] p-3 sm:p-4">
-        <summary className="cursor-pointer font-extrabold text-[var(--green)]">Try a scenario</summary>
+      <details className="mt-3 rounded-xl bg-[var(--sand)] p-3 text-[var(--forest)] sm:p-4 [&_.muted]:text-[var(--forest)]">
+        <summary className="cursor-pointer font-extrabold">Try a scenario</summary>
         <div className="mt-3 flex justify-end"><KeyAssumptions /></div>
         {fields}
       </details>

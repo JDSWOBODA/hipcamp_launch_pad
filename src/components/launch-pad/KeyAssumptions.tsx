@@ -18,8 +18,8 @@ export function KeyAssumptions() {
   const [saveFailed, setSaveFailed] = useState(false);
   const [timingAndCost, setTimingAndCost] = useScenarioDraft('timing-and-cost', timingAndCostDefaults);
   const [calculator, setCalculator] = useScenarioDraft(`calculator:${marketScenario.id}`, calculatorDefaults(marketScenario.eligible));
-  const values = { ...timingAndCost, payout: calculator.cost };
-  const hasInvalidValue = Object.values(values).some(value => value !== '' && !isPlanningValue(value));
+  const values = { ...timingAndCost, costPercent: calculator.costPercent };
+  const hasInvalidValue = Object.entries(values).some(([field, value]) => value !== '' && !isPlanningValue(value, field === 'costPercent' ? 100 : undefined));
 
   return (
     <Dialog onOpenChange={() => setSaveFailed(false)}>
@@ -38,18 +38,19 @@ export function KeyAssumptions() {
               if ('field' in row) {
                 const { field, unit } = row;
                 const value = values[field];
-                const valid = isPlanningValue(value);
+                const max = field === 'costPercent' ? 100 : undefined;
+                const valid = isPlanningValue(value, max);
                 const invalid = value !== '' && !valid;
                 const errorId = `${fieldId}-${field}-error`;
                 type = valid ? 'Assumed' : 'Not provided';
                 valueCell = <label className="block min-w-28">
                   <span className="mb-1 block text-xs font-bold"><span className="sr-only">{row.assumption} </span>{unit}</span>
-                  <Input className="lp-input" type="number" min={0} step="any" placeholder="—" value={value} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} onChange={event => {
+                  <Input className="lp-input" type="number" min={0} max={max} step="any" placeholder="—" value={value} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} onChange={event => {
                     const next = event.target.value;
-                    if (field === 'payout') setCalculator(current => ({ ...current, cost: next }));
+                    if (field === 'costPercent') setCalculator(current => ({ ...current, costPercent: next }));
                     else setTimingAndCost(current => ({ ...current, [field]: next }));
                   }} />
-                  {invalid && <span id={errorId} className="field-error">Enter a nonnegative number.</span>}
+                  {invalid && <span id={errorId} className="field-error">{max === undefined ? 'Enter a nonnegative number.' : 'Enter a percentage from 0 to 100.'}</span>}
                 </label>;
               } else {
                 type = row.type;

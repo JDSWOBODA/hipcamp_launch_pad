@@ -57,26 +57,26 @@ export function Calculator({ scenario, editor = false }: { scenario: MarketScena
   const [inputs, setInputs] = useScenarioDraft(`calculator:${scenario.id}`, defaults);
   const noIncentive = inputs.incentive === 'None';
   const cohort = Number(inputs.cohort);
-  const cost = noIncentive ? 0 : Number(inputs.cost);
   const value = Number(inputs.value);
   const lift = Number(inputs.lift);
   const nights = Number(inputs.nights);
   const movedShare = Number(inputs.movedShare);
   const cohortValid = Number.isSafeInteger(cohort) && cohort > 0;
-  const costValid = noIncentive || (inputs.cost !== '' && Number.isFinite(cost) && cost >= 0);
-  const valueValid = inputs.value !== '' && Number.isFinite(value) && value >= 0;
+  const percentValid = isPlanningValue(inputs.costPercent, 100);
+  const valueValid = isPlanningValue(inputs.value);
+  const cost = noIncentive ? 0 : percentValid && valueValid ? value * (Number(inputs.costPercent) / 100) : null;
   const liftValid = inputs.lift !== '' && Number.isFinite(lift) && lift >= 0 && lift <= maxLift;
   const nightsValid = inputs.nights !== '' && Number.isFinite(nights) && nights >= 1;
   const movedShareValid = inputs.movedShare !== '' && Number.isFinite(movedShare) && movedShare >= 0 && movedShare <= 100;
   const incremental = cohortValid && liftValid ? cohort * lift / 100 : null;
   const netNights = incremental !== null && nightsValid && movedShareValid ? incremental * (1 - movedShare / 100) * nights : null;
   const projectedRate = (bookingBaseline + lift) / 100;
-  const totalCost = noIncentive ? 0 : cohortValid && costValid && liftValid ? (cohort * projectedRate) * cost : null;
+  const totalCost = noIncentive ? 0 : cost !== null && cohortValid && liftValid ? (cohort * projectedRate) * cost : null;
   const perIncremental = incremental !== null && incremental > 0 && totalCost !== null ? totalCost / incremental : null;
-  const breakEven = cost === 0 ? 0 : value > cost ? bookingBaseline * cost / (value - cost) : Infinity;
-  const breakEvenLabel = !costValid || !valueValid ? 'Not provided' : breakEven > maxLift ? 'Not reachable' : `${number.format(breakEven)} pp`;
+  const breakEven = cost === null || !valueValid ? null : cost === 0 ? 0 : value > cost ? bookingBaseline * cost / (value - cost) : Infinity;
+  const breakEvenLabel = breakEven === null ? 'Not provided' : breakEven > maxLift ? 'Not reachable' : `${number.format(breakEven)} pp`;
   const fieldErrors = {
-    cohort: inputs.cohort !== '' && !cohortValid, cost: !noIncentive && inputs.cost !== '' && !costValid,
+    cohort: inputs.cohort !== '' && !cohortValid, costPercent: !noIncentive && inputs.costPercent !== '' && !percentValid,
     value: inputs.value !== '' && !valueValid, lift: inputs.lift !== '' && !liftValid,
     nights: inputs.nights !== '' && !nightsValid, movedShare: inputs.movedShare !== '' && !movedShareValid,
   };
@@ -88,25 +88,26 @@ export function Calculator({ scenario, editor = false }: { scenario: MarketScena
         <div className="calc-fields">
           <label className="type-field">Incentive type<span className="assumption">Fictional (edit me)</span><select className="lp-input" value={inputs.incentive} onChange={(e) => setInputs({ ...inputs, incentive: e.target.value as typeof defaults.incentive })}>{incentiveTypes.map((name) => <option key={name} value={name}>{name === 'None' ? 'No incentive' : name}</option>)}</select></label>
           {([
-            { key: 'cohort', label: 'Gate-passing listings', min: 1, step: 1, error: 'Enter a positive whole number.' },
-            { key: 'lift', label: 'Assumed 30-day lift (pp)', min: 0, step: 'any', error: `Enter a lift from 0 to ${number.format(maxLift)} points (100% − ${baselineLabel}%).` },
-            { key: 'cost', label: 'Incentive cost per first booking ($)', min: 0, step: 'any', error: 'Enter a nonnegative cost.' },
-            { key: 'value', label: 'Value per first booking ($)', min: 0, step: 'any', error: 'Enter a nonnegative value.' },
-            { key: 'nights', label: 'Average nights per stay', min: 1, step: 'any', error: 'Enter at least one night.' },
-            { key: 'movedShare', label: 'Added bookings moved from other listings (%)', min: 0, step: 'any', error: 'Enter a share from 0% to 100%.' },
-          ] as const).map(({ key, label, min, step, error }) => <label key={key}>{label}<span className="assumption">Fictional (edit me)</span><Input className="lp-input" type="number" min={min} max={key === 'lift' ? maxLift : key === 'movedShare' ? 100 : undefined} step={step} disabled={key === 'cost' && noIncentive} value={key === 'cost' && noIncentive ? '0' : inputs[key]} onChange={(e) => setInputs({ ...inputs, [key]: e.target.value })} aria-invalid={fieldErrors[key] || undefined} aria-describedby={fieldErrors[key] ? `${titleId}-${key}-error` : undefined} />{fieldErrors[key] && <span id={`${titleId}-${key}-error`} className="field-error">{error}</span>}</label>)}
+            { key: 'cohort', label: 'Gate-passing listings', min: 1, max: undefined, step: 1, error: 'Enter a positive whole number.' },
+            { key: 'lift', label: 'Assumed 30-day lift (pp)', min: 0, max: maxLift, step: 'any', error: `Enter a lift from 0 to ${number.format(maxLift)} points (100% − ${baselineLabel}%).` },
+            { key: 'costPercent', label: 'Incentive cost per first booking (%)', min: 0, max: 100, step: 'any', error: 'Enter a percentage from 0 to 100.' },
+            { key: 'value', label: 'Value per first booking ($)', min: 0, max: undefined, step: 'any', error: 'Enter a nonnegative value.' },
+            { key: 'nights', label: 'Average nights per stay', min: 1, max: undefined, step: 'any', error: 'Enter at least one night.' },
+            { key: 'movedShare', label: 'Added bookings moved from other listings (%)', min: 0, max: 100, step: 'any', error: 'Enter a share from 0% to 100%.' },
+          ] as const).map(({ key, label, min, max, step, error }) => <label key={key}>{label}<span className="assumption">Fictional (edit me)</span><Input className="lp-input" type="number" min={min} max={max} step={step} disabled={key === 'costPercent' && noIncentive} value={key === 'costPercent' && noIncentive ? '0' : inputs[key]} onChange={(e) => setInputs({ ...inputs, [key]: e.target.value })} aria-invalid={fieldErrors[key] || undefined} aria-describedby={fieldErrors[key] ? `${titleId}-${key}-error` : undefined} />{fieldErrors[key] && <span id={`${titleId}-${key}-error`} className="field-error">{error}</span>}</label>)}
         </div>
         {!editor && <div className="model-results" aria-live="polite"><p className="eyebrow mb-2">SCENARIO OUTPUTS · DERIVED</p>
-          <p className="mb-3 text-xs italic leading-relaxed text-white">Peer programs (e.g. Airbnb's new listing promotion) are host-funded and opt-in. One working paper (Dendorfer and Seibel, 2024) finds discounting only new listings adds little. Test price later, after the screener.</p>
+          {inputs.incentive === 'Discount to high-intent campers' && <p className="mb-3 text-xs italic leading-relaxed text-white">Peer programs (e.g. Airbnb's new listing promotion) are host-funded and opt-in. One working paper (Dendorfer and Seibel, 2024) finds discounting only new listings adds little. Test price later, after the screener.</p>}
           <dl>
           <div><dt>Incremental first bookings</dt><dd>{incremental === null ? 'Not provided' : number.format(incremental)}</dd></div>
           <div><dt>Net nights added (projected)</dt><dd>{netNights === null ? 'Not provided' : number.format(netNights)}</dd></div>
+          <div><dt>Incentive cost per first booking</dt><dd>{cost === null ? 'Not provided' : currency.format(cost)}</dd></div>
           <div><dt>Total incentive cost</dt><dd>{totalCost === null ? 'Not provided' : currency.format(totalCost)}</dd></div>
           <div><dt>Cost per incremental first booking</dt><dd>{perIncremental === null ? incremental === 0 ? 'No incremental bookings' : 'Not provided' : currency.format(perIncremental)}</dd></div>
           <div><dt>Break-even lift</dt><dd>{breakEvenLabel}</dd></div>
         </dl><p className="mt-2 text-xs leading-relaxed text-white">Net nights = incremental bookings × (1 − share moved) × average nights per stay. Assumes the net added bookings become stays.</p></div>}
       </div>
-      {!editor && <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking, including bookings that would have happened anyway. This is not a change to the completed-stay and honest-review rule for the founding-guest credit.</p><ul><li>Additional bookings = gate-passing listings × lift as a rate.</li><li>Total cost = gate-passing listings × (scenario booking baseline + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = baseline in percentage points × cost ÷ (value − cost). With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {number.format(maxLift)} points (100% − {baselineLabel}%).</li></ul></details>}
+      {!editor && <details className="math-details" open><summary>Payout scope and formulas</summary><p>For budgeting, assume a payout on every modeled first booking, including bookings that would have happened anyway. This is not a change to the completed-stay and honest-review rule for the founding-guest credit.</p><ul><li>Incentive cost per first booking = value per first booking × incentive percentage as a rate.</li><li>Additional bookings = gate-passing listings × lift as a rate.</li><li>Total cost = gate-passing listings × (scenario booking baseline + lift as a rate) × cost per first booking.</li><li>Cost per additional booking = total cost ÷ additional bookings. At zero additional bookings, the ratio is undefined.</li><li>Break-even lift (points) = baseline in percentage points × cost ÷ (value − cost). With no cost, no lift is required. With a positive cost, break-even is unreachable if value does not exceed cost or the required lift exceeds {number.format(maxLift)} points (100% − {baselineLabel}%).</li></ul></details>}
     </section>
   );
 }

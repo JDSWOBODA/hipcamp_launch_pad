@@ -13,11 +13,12 @@ export const planningEstimates = [
 export const timingAndCostDefaults = { reviewLag: '', coachingCost: '' };
 
 export function calculatorDefaults(eligible: number) {
-  return { incentive: defaultIncentive as ListingIncentive, cost: '20', value: '120', lift: '10', nights: '2', movedShare: '25', cohort: String(eligible) };
+  return { incentive: defaultIncentive as ListingIncentive, costPercent: '16.67', value: '120', lift: '10', nights: '2', movedShare: '25', cohort: String(eligible) };
 }
 
-export function isPlanningValue(value: string) {
-  return value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
+export function isPlanningValue(value: string, max = Infinity) {
+  const amount = Number(value);
+  return value !== '' && Number.isFinite(amount) && amount >= 0 && amount <= max;
 }
 
 export const assumptions = [
@@ -30,5 +31,5 @@ export const assumptions = [
   { assumption: 'Incentive', value: defaultIncentive === 'None' ? 'Off by default' : defaultIncentive, type: 'Assumed', note: 'The initial test starts without a subsidy.' },
   { assumption: 'Review lag', field: 'reviewLag', unit: 'days', note: 'Time from booking to review. Confirm with Analytics before setting the test duration.' },
   { assumption: 'Coaching cost', field: 'coachingCost', unit: '$ per listing', note: 'A planning input, not a measured cost.' },
-  { assumption: 'Incentive value', field: 'payout', unit: '$ per first booking', note: 'Payout for the selected market scenario. Used in the calculator only when an incentive is selected.' },
+  { assumption: 'Incentive cost per first booking', field: 'costPercent', unit: '% of booking value', note: 'Applied to Value per first booking in the selected market scenario, only when an incentive is selected.' },
 ] as const;

@@ -4,9 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { fernHollowAmenities } from './fernHollowAmenities';
 
-export function MatchPreview({ ready, enabled, setEnabled }: { ready: boolean; enabled: boolean; setEnabled: (value: boolean) => void }) {
-  const [cap, setCap] = useState('');
-  const [requiresToilet, setRequiresToilet] = useState(false);
+export function MatchPreview({ ready, enabled, setEnabled, requiresToilet }: { ready: boolean; enabled: boolean; setEnabled: (value: boolean) => void; requiresToilet: boolean }) {
+  const [cap, setCap] = useState('2');
   const previewing = ready && enabled;
   const fitsCamper = !requiresToilet || fernHollowAmenities.toilet.available;
   const invalidCap = cap !== '' && (!Number.isSafeInteger(Number(cap)) || Number(cap) < 1);
@@ -23,11 +22,11 @@ export function MatchPreview({ ready, enabled, setEnabled }: { ready: boolean; e
       <p className="muted mt-3 text-sm"><strong>Assumption:</strong> Hipcamp already has saved searches and sends targeted email follow-ups based on how deeply a camper interacted with a listing.</p>
       <p id="match-help" className="muted mt-2 text-sm">Add fitting ready listings to the emails and saved-search alerts campers already get. {ready ? 'This preview assumes the camper saved a search in Pinewater Valley.' : 'Pass the readiness gate to preview a match.'}</p>
       <p className="mt-3 rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><strong>Check this:</strong> Follow-up signals come from listing interactions. A new listing with no interactions yet may rarely appear in those emails.</p>
-      <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
-        <label className="text-sm font-bold">Maximum alerts per listing<span className="assumption">Assumption (edit me)</span><Input type="number" min={1} step={1} className="lp-input" placeholder="Not provided" value={cap} onChange={event => setCap(event.target.value)} aria-invalid={invalidCap || undefined} aria-describedby={invalidCap ? 'match-cap-error' : undefined} />{invalidCap && <span id="match-cap-error" className="field-error">Enter a positive whole number.</span>}</label>
-        <dl className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm"><dt className="font-extrabold">Matching campers</dt><dd className="muted">Not provided</dd><dd className="muted mt-0.5 text-xs">Proposed inputs: saved searches, depth of listing interactions, and campsite requirements.</dd></dl>
+      <div className="mt-3 grid gap-x-3 gap-y-2 sm:grid-cols-2 sm:items-end">
+        <label className="text-sm font-bold">Maximum alerts per listing<span className="assumption">Assumption (edit me)</span><Input type="number" min={1} step={1} className="lp-input block" placeholder="Not provided" value={cap} onChange={event => setCap(event.target.value)} aria-invalid={invalidCap || undefined} aria-describedby={invalidCap ? 'match-cap-error' : undefined} /></label>
+        {invalidCap && <p id="match-cap-error" className="field-error sm:col-start-1 sm:row-start-2">Enter a positive whole number.</p>}
+        <dl className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm sm:col-start-2 sm:row-start-1"><dt className="font-extrabold">Matching campers</dt><dd className="muted">Not provided</dd><dd className="muted mt-0.5 text-xs">Proposed inputs: saved searches, depth of listing interactions, and campsite requirements.</dd></dl>
       </div>
-      <label className="mt-3 flex w-fit cursor-pointer items-start gap-2.5 rounded-lg text-sm font-bold"><input type="checkbox" checked={requiresToilet} onChange={event => setRequiresToilet(event.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /> Camper needs an on-site toilet</label>
       <div aria-live="polite">
         {!ready ? <p className="muted mt-3 flex items-center gap-1.5 text-xs"><LockKeyhole size={14} aria-hidden="true" /> Match alert locked until the listing passes.</p> : previewing && (fitsCamper ? <div className="preview-note"><BellRing size={18} className="shrink-0" aria-hidden="true" /><div><p className="eyebrow listing-kicker">SAVED-SEARCH ALERT PREVIEW · NOT SENT</p><h3 className="font-extrabold">New campsite in an area you saved</h3><p className="muted mt-1 text-sm">Fern Hollow Camp is a woodland tent site in Pinewater Valley for self-contained campers. {fernHollowAmenities.toilet.label}. Bring drinking water.</p></div></div> : <div className="preview-note"><div><p className="font-extrabold">No match · No alert addition</p><p className="muted mt-1 text-sm">The camper needs an on-site toilet. Fern Hollow passes the readiness gate, but it doesn’t meet that requirement.</p></div></div>)}
       </div>

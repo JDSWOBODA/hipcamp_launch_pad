@@ -44,6 +44,7 @@ export function Camper({ ready, incentive, matchEnabled, setMatchEnabled, goToGa
   const [priority, setPriority] = useState<keyof typeof tripPriorities>('No priority');
   const [selected, setSelected] = useState<keyof typeof listings>('new');
   const [bookingState, setBookingState] = useState<'Unbooked' | 'Booked, no review yet'>('Unbooked');
+  const [requiresToilet, setRequiresToilet] = useState(false);
   const listing = listings[selected];
   const offer = incentiveOptions.find(({ name }) => name === incentive);
   const signalOrder = [...new Set([...tripPriorities[priority], ...experienceLevels[experience]])];
@@ -61,9 +62,13 @@ export function Camper({ ready, incentive, matchEnabled, setMatchEnabled, goToGa
             <div className="persona-options">{(Object.keys(tripPriorities) as (keyof typeof tripPriorities)[]).map(name => <Button variant="outline" key={name} onClick={() => setPriority(name)} aria-pressed={priority === name} className="persona-button whitespace-normal text-left">{name}</Button>)}</div>
           </fieldset>
         </div>
-        <p className="mt-4 rounded-xl bg-[var(--sage)] px-3 py-2 text-sm" aria-live="polite"><strong>Shown first on Fern Hollow’s listing:</strong> {signals[signalOrder[0]].title}. <span className="muted">This changes what’s shown first, not who gets a match alert. Set must-haves separately below.</span></p>
+        <p className="mt-4 rounded-xl bg-[var(--sage)] px-3 py-2 text-sm" aria-live="polite"><strong>Shown first on Fern Hollow’s listing:</strong> {signals[signalOrder[0]].title}. <span className="muted">This changes what’s shown first, not who gets a match alert.</span></p>
+        <div className="mt-4 border-t border-[var(--line)] pt-3">
+          <label className="flex w-fit cursor-pointer items-start gap-2.5 rounded-lg text-sm font-bold"><input type="checkbox" checked={requiresToilet} onChange={event => setRequiresToilet(event.target.checked)} aria-describedby="toilet-requirement-help" className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /> Camper needs an on-site toilet</label>
+          <p id="toilet-requirement-help" className="muted mt-1 pl-[1.625rem] text-xs">This trip requirement affects match alerts, not the order of listing details.</p>
+        </div>
       </section>
-      <MatchPreview ready={ready} enabled={matchEnabled} setEnabled={setMatchEnabled} />
+      <MatchPreview ready={ready} enabled={matchEnabled} setEnabled={setMatchEnabled} requiresToilet={requiresToilet} />
       <div className="camper-grid">
         <section aria-labelledby="search-title"><div className="view-heading"><p className="eyebrow listing-kicker">CAMPER PREVIEW</p><h2 id="search-title">Search results</h2><p className="muted mt-1 text-sm">Compare the new listing mockup with an established one.</p></div>
           <div className="space-y-3">{(['new', 'established'] as const).map((kind) => { const item = listings[kind]; return <button key={kind} className="result-card" aria-pressed={selected === kind} onClick={() => setSelected(kind)}><span className={`photo ${item.photo} result-photo`} aria-hidden="true"><img src={campPhotos[item.photo].src} alt="" loading="lazy" decoding="async" /></span><span className="min-w-0 flex-1"><span className={`status ${kind === 'new' ? 'status-good' : 'status-neutral'}`}>{kind === 'established' ? 'Established' : 'Live'}</span><span className="result-title">{item.title}</span><span className="muted block text-sm">{item.summary}</span></span><ArrowRight size={17} className="shrink-0" aria-hidden="true" /></button>; })}</div>

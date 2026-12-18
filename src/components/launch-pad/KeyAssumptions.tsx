@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { Input } from '@/components/ui/input';
 import { assumptions, calculatorDefaults, isPlanningValue, timingAndCostDefaults } from './assumptions';
 import { marketScenarios } from './MarketFunnel';
+import { ResearchNotes } from './ResearchNotes';
 import { saveScenarioDrafts, useScenarioDraft } from './useScenarioDraft';
 
 export const AssumptionsEditors = createContext<{ editors: ReactNode; marketScenario: typeof marketScenarios[number] }>({ editors: null, marketScenario: marketScenarios[0] });
@@ -63,6 +64,7 @@ export function KeyAssumptions() {
             })}</tbody>
           </table>
         </div>
+        <ResearchNotes />
         <section className="mt-5 space-y-3" aria-label="Editable scenario inputs">
           <h3 className="text-lg font-extrabold">Editable scenario inputs</h3>
           <p className="muted text-sm">Edits update the prototype and are saved in this browser. The brief figures and arithmetic stay fixed.</p>

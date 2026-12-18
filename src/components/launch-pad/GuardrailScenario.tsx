@@ -127,19 +127,30 @@ function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThres
   const results = armIds.map(id => {
     const arm = arms[id];
     const { bookings, completed } = funnelCounts(arm);
-    if (metric.id !== 'reviews') return { denominator: bookings, measure: rate(count(arm[metric.id], bookings ?? undefined), bookings), participation: null, mix: null, exceedsTotal: false };
+    if (metric.id !== 'reviews') {
+      const events = count(arm[metric.id], bookings ?? undefined);
+      const blocker = !bookings ? 'Enter a valid, positive first-booking count in the pilot funnel.' : events === null ? `Enter a whole number for “${metric.numerator}” from zero through the first-booking count.` : null;
+      return { denominator: bookings, measure: rate(events, bookings), participation: null, mix: null, exceedsTotal: false, blocker };
+    }
     const counts = reviewChoices.map(({ id }) => count(arm[id]));
     const sum = counts.reduce<number>((value, entry) => value + (entry ?? 0), 0);
     const exceedsTotal = completed !== null && sum > completed;
     const reviewed = completed !== null && !exceedsTotal && counts.every(entry => entry !== null) ? sum : null;
     const mix = reviewed !== null && reviewed > 0 ? counts.map(entry => rate(entry, reviewed)) : null;
-    return { denominator: completed, measure: mix?.[0] ?? null, participation: rate(reviewed, completed), mix, exceedsTotal };
+    const blocker = !completed ? 'Enter a valid, positive completed first-stay count in the pilot funnel.'
+      : exceedsTotal ? 'Keep total review responses at or below the completed first-stay count.'
+      : reviewed === null ? 'Enter a whole number for each of the three review responses. Use zero if there were none in a category.'
+      : reviewed === 0 ? 'At least one review response is needed to calculate the Recommend share.' : null;
+    return { denominator: completed, measure: mix?.[0] ?? null, participation: rate(reviewed, completed), mix, exceedsTotal, blocker };
   });
   const difference = delta(results[0].measure, results[1].measure);
   const tolerance = readNumber(threshold, 0, 100);
   const harm = difference === null ? null : isReview ? -difference : difference;
   const breach = harm !== null && tolerance !== null && harm > 0 && harm >= tolerance;
-  const insufficient = difference === null || tolerance === null || !evidenceReviewed;
+  const blockers = results.flatMap(({ blocker }, index) => blocker ? [`${armTitles[armIds[index]]}: ${blocker}`] : []);
+  if (tolerance === null) blockers.push('Enter a stop threshold from 0 to 100 percentage points.');
+  if (!evidenceReviewed) blockers.push('Check “Evidence reviewed for this scenario” above after confirming both groups have enough observations and follow-up.');
+  const insufficient = blockers.length > 0;
   const status = insufficient ? 'Not enough evidence' : breach ? 'Stop and investigate' : 'Within tolerance';
 
   return (
@@ -172,7 +183,7 @@ function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThres
           </fieldset>;
         })}
       </div>
-      <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:items-end">
         <ScenarioInput label={`Stop threshold (percentage points ${isReview ? 'lower' : 'higher'})`} max={100} value={threshold} update={setThreshold} />
         <div className="rounded-xl bg-[var(--sage)] px-3 py-2.5 text-sm" aria-live="polite">
           <p>{isReview ? 'Recommend share, test group minus holdout group:' : 'Test group minus holdout group:'} <strong>{differenceLabel(difference)}</strong></p>
@@ -180,6 +191,10 @@ function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThres
           {insufficient && breach && <p className="muted mt-1 text-xs">The observed difference reaches the proposed threshold.</p>}
         </div>
       </div>
+      {insufficient && <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2.5 text-sm">
+        <p className="font-extrabold">What’s needed to evaluate this guardrail</p>
+        <ul className="mt-1 list-disc space-y-1 pl-5">{blockers.map(blocker => <li key={blocker}>{blocker}</li>)}</ul>
+      </div>}
     </section>
   );
 }
@@ -227,7 +242,10 @@ export function GuardrailScenario({ editor = false }: { editor?: boolean }) {
     </div>
     <div className="space-y-3">
       <PilotFunnel arms={arms} update={updateArm} />
-      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-[var(--sage)] p-3 text-sm"><input type="checkbox" checked={evidenceReviewed} onChange={event => setDraft({ evidenceReviewed: event.target.checked, sampleId, arms, displacement, thresholds })} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /><span><strong>Evidence reviewed for this scenario</strong><span className="muted block">Confirm both groups have enough observations and follow-up time, and review case severity before interpreting the comparison.</span></span></label>
+      <div className="rounded-xl bg-[var(--sage)] p-3 text-sm">
+        <label className="flex cursor-pointer items-start gap-2.5"><input type="checkbox" checked={evidenceReviewed} onChange={event => setDraft({ evidenceReviewed: event.target.checked, sampleId, arms, displacement, thresholds })} className="mt-0.5 size-4 shrink-0 accent-[var(--green)]" /><span><strong>Evidence reviewed for this scenario</strong><span className="muted mt-1 block">Confirm both groups have enough observations and follow-up time, and review case severity. The prototype does not set a minimum sample size. Loading a sample or editing counts clears this checkbox.</span></span></label>
+        <p className="mt-2 pl-[1.625rem]">Once the counts, threshold, and review are in place, a drop in recommendations or a rise in cancellations, refunds, or support contacts that meets or exceeds its threshold triggers <strong>Stop and investigate</strong>. Otherwise the result is <strong>Within tolerance</strong>.</p>
+      </div>
       {metrics.map(metric => <Guardrail key={metric.id} metric={metric} arms={arms} update={updateArm} evidenceReviewed={evidenceReviewed} threshold={thresholds[metric.id]} setThreshold={value => setDraft(current => ({ ...current, thresholds: { ...current.thresholds, [metric.id]: value } }))} />)}
       <ScaleChecks arms={arms} displacement={displacement} setDisplacement={value => setDraft(current => ({ ...current, displacement: value }))} />
     </div>

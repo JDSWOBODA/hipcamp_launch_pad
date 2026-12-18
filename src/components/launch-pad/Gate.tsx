@@ -87,10 +87,20 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
         </section>
       </div>
     </div>
-    <section className="surface mt-5 px-4 py-3 sm:px-5" aria-labelledby="host-path-title">
+    <section className="surface mt-5 p-4 sm:p-5" aria-labelledby="host-path-title">
       <h3 id="host-path-title" className="eyebrow listing-kicker">ILLUSTRATIVE FOUR-WEEK HOST PATH</h3>
-      <ol className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm font-bold sm:grid-cols-4">
-        <li>Go live and start coaching</li><li>Consider an intro rate only if price is the barrier</li><li>Respond to campers</li><li>Review the first stay and ask for honest feedback</li>
+      <ol role="list" className="mt-3 grid gap-3 text-sm font-bold leading-snug sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          'Go live and start coaching',
+          'Consider an intro rate only if price is the barrier',
+          'Respond to campers',
+          'Review the first stay and ask for honest feedback',
+        ].map((step, index) => (
+          <li key={step} className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3">
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--sage)] text-xs font-extrabold text-[var(--green)]">{index + 1}</span>
+            <span className="pt-0.5">{step}</span>
+          </li>
+        ))}
       </ol>
     </section>
     </>

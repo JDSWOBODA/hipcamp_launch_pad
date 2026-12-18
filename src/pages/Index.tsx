@@ -13,6 +13,7 @@ import { TestPlan } from '@/components/launch-pad/TestPlan';
 import { GuidedDemo } from '@/components/launch-pad/GuidedDemo';
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from '@/components/launch-pad/incentives';
+import { listingPhotoMinimum, recommendedPhotoMinimum } from '@/components/launch-pad/photoReadiness';
 
 const sections = {
   gate: { title: 'Quality & readiness gate', label: 'HOST READINESS', description: 'Help new listings pass the readiness checks, then match ready listings with campers who already showed interest in the area.' },
@@ -23,7 +24,7 @@ const sections = {
 
 const readinessKey = 'launch-pad:fern-hollow:readiness';
 const defaultReadiness = {
-  photos: { actual: '3', minimum: '5' },
+  photos: { actual: String(listingPhotoMinimum), minimum: String(recommendedPhotoMinimum) },
   incentive: 'None' as ListingIncentive,
   checks: { description: true, toilet: true, privacy: true, response: true, calendar: true, pricing: false } as Record<string, boolean>,
 };
@@ -62,7 +63,7 @@ export default function Index() {
   const { photos, checks, incentive } = draft;
   const actual = Number(photos.actual);
   const minimum = Number(photos.minimum);
-  const photoReady = photos.actual !== '' && Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && minimum >= 1 && actual >= minimum;
+  const photoReady = photos.actual !== '' && Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && minimum >= listingPhotoMinimum && actual >= minimum;
   const readiness = { ...checks, photos: photoReady };
   const ready = gateChecks.every(({ id }) => readiness[id]);
   const section = sections[tab];
@@ -88,7 +89,7 @@ export default function Index() {
     if (nextStep === 2 && !ready) {
       setDraft(current => {
         const required = Number(current.photos.minimum);
-        const minimum = Number.isSafeInteger(required) && required >= 1 ? current.photos.minimum : defaultReadiness.photos.minimum;
+        const minimum = Number.isSafeInteger(required) && required >= listingPhotoMinimum ? current.photos.minimum : defaultReadiness.photos.minimum;
         const uploaded = Number(current.photos.actual);
         const actual = Number.isSafeInteger(uploaded) && uploaded >= Number(minimum) ? current.photos.actual : minimum;
         const checks = Object.fromEntries(gateChecks.filter(({ id }) => id !== 'photos').map(({ id }) => [id, true]));

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { incentiveOptions, type ListingIncentive } from './incentives';
 import { campPhotos } from './campPhotos';
+import { listingPhotoMinimum, recommendedPhotoMinimum, recommendedPhotoRange } from './photoReadiness';
 
 const listingOptions = [
   { name: 'None', description: 'Start with a match alert, without a ranking change or subsidy.' },
@@ -11,7 +12,7 @@ const listingOptions = [
 ] as const;
 
 export const gateChecks = [
-  { id: 'photos', icon: Camera, title: 'Listing photos meet the minimum count', detail: 'Count the photos uploaded to the listing. Count alone doesn’t verify their accuracy.', fix: 'Add enough listing photos to meet the minimum.' },
+  { id: 'photos', icon: Camera, title: 'Listing photos meet the readiness target', detail: `A listing needs ${listingPhotoMinimum} photos to be created. Hipcamp recommends ${recommendedPhotoRange}; this gate starts with a target of ${recommendedPhotoMinimum}.`, fix: 'Add photos to meet the readiness target.' },
   { id: 'description', icon: FileText, title: 'Listing description and arrival fields are filled', detail: 'Check that the listing says what’s included, how to arrive, and what to bring.', fix: 'Complete the description and arrival fields.' },
   { id: 'toilet', icon: ClipboardCheck, title: 'Toilet availability is explicitly disclosed', detail: '“No toilet on site” can be a complete disclosure where applicable requirements allow it. If a toilet is provided, record its type, privacy, and distance. A blank field does not pass.', fix: 'State whether there is a toilet on site. If there is one, add its type, privacy, and distance.' },
   { id: 'privacy', icon: Trees, title: 'Site privacy and shared access are disclosed', detail: 'Check that the listing describes screening, neighbors, and shared spaces.', fix: 'Record the site’s privacy and shared access.' },
@@ -55,7 +56,7 @@ export function Gate({ readiness, ready, photos, setPhotos, toggle, incentive, s
                   {id !== 'photos' && <Switch id={`check-${id}`} checked={readiness[id]} onCheckedChange={() => toggle(id)} className="lp-switch" />}
                 </div>
               </div>
-              {id === 'photos' && <details className="photo-controls"><summary>Edit photo counts <ChevronDown size={14} aria-hidden="true" /></summary><div className="photo-fields">{([['actual', 'Uploaded photos'], ['minimum', 'Minimum required']] as const).map(([field, label]) => <label key={field}>{label}<span className="assumption">Assumption (edit me)</span><Input id={`photo-${field}`} className="lp-input" type="number" min={field === 'minimum' ? 1 : 0} step={1} value={photos[field]} onChange={(e) => setPhotos({ ...photos, [field]: e.target.value })} /></label>)}</div></details>}
+              {id === 'photos' && <details className="photo-controls"><summary>Edit photo counts <ChevronDown size={14} aria-hidden="true" /></summary><div className="photo-fields">{([['actual', 'Uploaded photos'], ['minimum', 'Readiness target']] as const).map(([field, label]) => <label key={field}>{label}<span className="assumption">Assumption (edit me)</span><Input id={`photo-${field}`} className="lp-input" type="number" min={field === 'minimum' ? listingPhotoMinimum : 0} step={1} value={photos[field]} onChange={(e) => setPhotos({ ...photos, [field]: e.target.value })} /></label>)}</div></details>}
             </li>
           ))}
         </ul>

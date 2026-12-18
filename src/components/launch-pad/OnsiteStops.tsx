@@ -5,13 +5,14 @@ import { Switch } from '@/components/ui/switch';
 import { fernHollowAmenities } from './fernHollowAmenities';
 import { OnsiteCoach } from './OnsiteCoach';
 import { guardrails, type OnsiteScenario } from './onsiteScenario';
+import { listingPhotoMinimum, recommendedPhotoMinimum, recommendedPhotoRange } from './photoReadiness';
 
 type StopProps = { scenario: OnsiteScenario; patch: (changes: Partial<OnsiteScenario>) => void };
 const panel = 'surface p-4 sm:p-5';
 
 export function HostStop({ scenario, ready, patch }: StopProps & { ready: boolean }) {
   const checks = [
-    { title: 'Listing photos', icon: Camera, fixed: scenario.photosFixed, detail: scenario.photosFixed ? '5 photos uploaded. The illustrative minimum is met.' : '3 photos uploaded. Add photos until you reach the illustrative minimum of 5.', action: 'Add missing photos', fix: () => patch({ photosFixed: true }) },
+    { title: 'Listing photos', icon: Camera, fixed: scenario.photosFixed, detail: scenario.photosFixed ? `${recommendedPhotoMinimum} photos uploaded, within Hipcamp’s recommended range of ${recommendedPhotoRange}. The readiness photo check passes.` : `${listingPhotoMinimum} photos uploaded, enough to create a listing. Hipcamp recommends ${recommendedPhotoRange}; add ${recommendedPhotoMinimum - listingPhotoMinimum} to pass the readiness photo check.`, action: `Add ${recommendedPhotoMinimum - listingPhotoMinimum} photos`, fix: () => patch({ photosFixed: true }) },
     { title: 'All-in pricing', icon: Tag, fixed: scenario.pricingFixed, detail: scenario.pricingFixed ? 'Price checked against the comparable-stay range for this scenario. Actual amounts: not provided.' : 'Compare the trip total with nearby stays for similar dates and amenities. Comparable-stay range: not provided.', action: 'Confirm comparable price', fix: () => patch({ pricingFixed: true }) },
   ];
   return (

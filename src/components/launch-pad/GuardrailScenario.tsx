@@ -67,7 +67,16 @@ function percentage(value: number | null) {
 
 function ScenarioInput({ label, value, update, min = 0, max, whole = false }: { label: string; value: string; update: (value: string) => void; min?: number; max?: number; whole?: boolean }) {
   const invalid = value !== '' && readNumber(value, min, max ?? Number.MAX_SAFE_INTEGER, whole) === null;
-  return <label className="block min-w-0 text-sm font-bold">{label}<span className="assumption">Assumption (edit me)</span><Input className="lp-input" type="number" min={min} max={max} step={whole ? 1 : 'any'} value={value} placeholder="Not provided" onChange={event => update(event.target.value)} aria-invalid={invalid || undefined} />{invalid && <span className="field-error">{max === undefined ? `Enter a whole count of at least ${min}.` : `Enter ${whole ? 'a whole number' : 'a value'} from ${min} to ${max}.`}</span>}</label>;
+  return (
+    <label className="block min-w-0 text-sm font-bold">
+      <span className="block">{label}</span>
+      <span className="block min-w-0">
+        <span className="assumption">Assumption (edit me)</span>
+        <Input className="lp-input" type="number" min={min} max={max} step={whole ? 1 : 'any'} value={value} placeholder="Not provided" onChange={event => update(event.target.value)} aria-invalid={invalid || undefined} />
+        {invalid && <span className="field-error">{max === undefined ? `Enter a whole count of at least ${min}.` : `Enter ${whole ? 'a whole number' : 'a value'} from ${min} to ${max}.`}</span>}
+      </span>
+    </label>
+  );
 }
 
 const funnelSteps = [
@@ -87,17 +96,20 @@ function PilotFunnel({ arms, update }: { arms: PilotDraft; update: UpdateArm }) 
         {armIds.map(id => {
           const arm = arms[id];
           const { eligible, bookings } = counts[id];
-          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 pb-3 pt-1"><legend className="px-1 text-sm font-extrabold">{armTitles[id]}</legend><div className="grid gap-2 lg:grid-cols-2">
-            <ScenarioInput label="Gate-passing listings" value={arm.eligible} update={value => update(id, 'eligible', value)} min={1} whole />
-            {funnelSteps.map(({ id: field, label }) => <ScenarioInput key={field} label={label} value={arm[field]} update={value => update(id, field, value)} max={(field === 'completed' ? bookings ?? eligible : eligible) ?? undefined} whole />)}
-          </div></fieldset>;
+          return <fieldset key={id} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 pb-3 pt-1">
+            <legend className="px-1 text-sm font-extrabold">{armTitles[id]}</legend>
+            <div className="grid gap-x-3 gap-y-3 lg:grid-cols-2 lg:gap-y-2 lg:[&>label]:row-span-2 lg:[&>label]:grid lg:[&>label]:grid-rows-subgrid lg:[&>label]:gap-y-0">
+              <ScenarioInput label="Gate-passing listings" value={arm.eligible} update={value => update(id, 'eligible', value)} min={1} whole />
+              {funnelSteps.map(({ id: field, label }) => <ScenarioInput key={field} label={label} value={arm[field]} update={value => update(id, field, value)} max={(field === 'completed' ? bookings ?? eligible : eligible) ?? undefined} whole />)}
+            </div>
+          </fieldset>;
         })}
       </div>
-      <dl className="mt-3 grid gap-2 sm:grid-cols-3" aria-live="polite">
+      <dl className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-y-1" aria-live="polite">
         {funnelSteps.map(({ id, label }) => {
           const controlRate = rate(counts.control[id], counts.control.eligible);
           const testRate = rate(counts.test[id], counts.test.eligible);
-          return <div key={id} className="rounded-xl bg-[var(--sage)] p-2.5 text-sm"><dt className="font-extrabold">{label}</dt><dd className="muted">Holdout group: {percentage(controlRate)} · Test group: {percentage(testRate)}</dd><dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd></div>;
+          return <div key={id} className="min-w-0 rounded-xl bg-[var(--sage)] p-3 text-sm sm:row-span-3 sm:grid sm:grid-rows-subgrid"><dt className="font-extrabold">{label}</dt><dd className="muted">Holdout group: {percentage(controlRate)} · Test group: {percentage(testRate)}</dd><dd>Difference: <strong>{differenceLabel(delta(controlRate, testRate))}</strong></dd></div>;
         })}
       </dl>
     </section>
@@ -194,9 +206,9 @@ export function GuardrailScenario({ editor = false }: { editor?: boolean }) {
   const fields = <>
     <p className="muted my-3 text-sm">Enter hypothetical results, not Hipcamp data. The prefilled thresholds are proposed pilot tolerances, not benchmarks. This comparison does not test statistical significance.</p>
     <div className="mb-3 rounded-xl border border-[var(--line)] p-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="block min-w-0 flex-1 basis-52 text-sm font-extrabold">Load sample scenario<select className="lp-input mt-1" value={sampleId} onChange={event => loadSample(event.target.value)}><option value="">Manual entry</option>{pilotScenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label>
-        <Button variant="outline" className="lp-button secondary" onClick={() => loadSample('')}>Clear sample</Button>
+      <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <label className="block min-w-0 text-sm font-extrabold">Load sample scenario<select className="lp-input mt-1 block" value={sampleId} onChange={event => loadSample(event.target.value)}><option value="">Manual entry</option>{pilotScenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label>
+        <Button variant="outline" className="lp-button secondary !h-10 !py-0 justify-self-start" onClick={() => loadSample('')}>Clear sample</Button>
       </div>
       <p className="muted mt-2 text-sm" aria-live="polite">{sample ? <><strong>Fictional sample · Assumption (edit me).</strong> Preset takeaway: {sample.takeaway}</> : 'Presets replace the hypothetical counts, not the actual baseline or your stop thresholds.'}</p>
     </div>

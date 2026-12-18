@@ -157,10 +157,17 @@ function Guardrail({ metric, arms, update, evidenceReviewed, threshold, setThres
             <div className={isReview ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4'}>
               {metric.id === 'reviews' ? reviewChoices.map(({ id: choice, label }) => <ScenarioInput key={choice} label={label} whole value={arm[choice]} update={value => update(id, choice, value)} />) : <ScenarioInput label={metric.numerator} whole max={result.denominator ?? undefined} value={arm[metric.id]} update={value => update(id, metric.id, value)} />}
             </div>
-            {isReview ? <div className="mt-2 text-sm">
-              {result.exceedsTotal && <p className="field-error" role="status">Review responses cannot exceed completed first stays.</p>}
-              <dl className="flex flex-wrap gap-x-3 gap-y-1 font-bold">{reviewChoices.map(({ id: choice, label }, index) => <div key={choice}><dt className="inline">{label}: </dt><dd className="inline">{percentage(result.mix?.[index] ?? null)}</dd></div>)}</dl>
-              <p className="muted mt-1 text-xs">Review participation: {percentage(result.participation)}</p>
+            {isReview ? <div className="mt-4 border-t border-[var(--line)] pt-4 text-sm">
+              {result.exceedsTotal && <p className="field-error mb-2" role="status">Review responses cannot exceed completed first stays.</p>}
+              <dl className="space-y-2">
+                {reviewChoices.map(({ id: choice, label }, index) => (
+                  <div key={choice} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg bg-[var(--sage)] px-3 py-2">
+                    <dt className="font-bold">{label}</dt>
+                    <dd className="font-extrabold tabular-nums">{percentage(result.mix?.[index] ?? null)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="muted mt-3 text-xs">Review participation: {percentage(result.participation)}</p>
             </div> : <p className="mt-2 text-sm font-bold">{percentage(result.measure)}</p>}
           </fieldset>;
         })}
